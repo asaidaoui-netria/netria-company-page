@@ -50,7 +50,7 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 ├── docs/superpowers/        # Approved design and implementation plan (not published)
 ├── tests/                   # Node contract tests (not published)
 ├── sterope/                 # Sterope, the Lightning Network map, as built by tools/build-sterope.mjs (don't edit by hand)
-├── tools/                   # build-sterope.mjs <rivers.html> <data.json>: rebuilds sterope/ from the prototype (not published)
+├── tools/                   # build-sterope.mjs rebuilds sterope/ from the prototype; refresh-sterope.mjs and rgs/ refresh its data (not published)
 ├── CNAME                    # Custom-domain configuration
 ├── eleventy.config.js       # What gets built and published
 ├── index.html               # Semantic page content and metadata
@@ -78,7 +78,7 @@ Open `http://localhost:8080`. Pages reload as you edit, and drafts are visible. 
 
 ## Validation
 
-Run all contract tests (`npm test` runs the same command; the articles tests run a real build):
+Run all contract tests (`npm test` runs the same command; the articles tests run a real build; Sterope's refresh tests need `python3`):
 
 ```bash
 node --test tests/*.test.mjs
@@ -97,4 +97,13 @@ The pages should also be checked at 320px, 768px, 1024px, and 1440px widths, wit
 
 ## Deployment
 
-Every push to `main` runs `.github/workflows/deploy.yml`: it installs dependencies, runs the tests, builds with Eleventy, and publishes `_site/` to GitHub Pages. Only the files listed in `eleventy.config.js` (the homepage files and `sterope/`) and the rendered pages are published; a failing test stops the deploy. Built pages load `styles.css` and the scripts with a content hash (`?v=…`), so a deploy never pairs new HTML with a stylesheet a browser cached from the previous one. The repository's Pages source must be set to **GitHub Actions**, and the custom domain `www.netria.dev` is configured in the Pages settings.
+**Sterope's data refreshes daily.** The deploy also runs on a schedule, every day at 07:30 UTC. Before the tests, `tools/refresh-sterope.mjs` fetches LDK's latest Rapid Gossip Sync snapshot. It decodes the snapshot (`tools/rgs/rgs_dump.py`, stdlib Python, so the refresh and the tests need `python3`) and lays it out (`tools/rgs/prep.mjs`), which replaces `sterope/data.json` in the build only; nothing is committed.
+- **What it refuses:** a snapshot that isn't a full v2 mainnet one (a delta, a channel without a capacity, bytes past its last update); then (`tools/rgs/refuse.mjs`) a layout whose fields, array lengths or kinds of value differ from the committed data's, a snapshot over two days old or dated ahead, or a map drawing under half the committed nodes or channels, or showing under half or over double its liquidity.
+- **On any failure**, a crash included, the committed data stays, with a warning, and the site still deploys. The run then fails after publishing, so GitHub emails a failure notice: for a scheduled run, to whoever last edited its cron line. To try again, use **Run workflow** in the Actions tab, not **Re-run**: a re-run deploys that run's commit, which may be older than `main`.
+- **Node names.** They come from `tools/rgs/top-names.json`, fetched by hand from mempool.space; refreshing them stays manual.
+- **Hub positions.** They can change from day to day, because hubs are seated by group size.
+- **The schedule can stop.** GitHub disables scheduled workflows in a public repository after 60 days with no activity; re-enable it in the Actions tab.
+- **One layout code.** The refresh lays the data out with `tools/rgs/prep.mjs` and `orbits.mjs`, copies of the prototype's; `tools/build-sterope.mjs` refuses to build while the prototype's copies differ, so a layout change made there isn't undone by the next deploy. Copy them over with the rebuild.
+- **Running it locally**, on a copy so nothing fresh gets committed: `cp sterope/data.json /tmp/sterope-data.json && node tools/refresh-sterope.mjs /tmp/sterope-data.json`.
+
+Every push to `main` runs `.github/workflows/deploy.yml`: it installs dependencies, refreshes Sterope's data, runs the tests, builds with Eleventy, and publishes `_site/` to GitHub Pages. Only the files listed in `eleventy.config.js` (the homepage files and `sterope/`) and the rendered pages are published; a failing test stops the deploy. Built pages load `styles.css` and the scripts with a content hash (`?v=…`), so a deploy never pairs new HTML with a stylesheet a browser cached from the previous one. The repository's Pages source must be set to **GitHub Actions**, and the custom domain `www.netria.dev` is configured in the Pages settings.

@@ -5,9 +5,17 @@
 // No visit counter: the owner left Sterope uncounted (D2), and /legal/ says so.
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const [src, data] = process.argv.slice(2);
+// The daily refresh (tools/refresh-sterope.mjs) lays the data out again with tools/rgs's copies of the prototype's
+// layout code, so a change to the prototype's copies that isn't carried over would be undone by the next deploy.
+for (const f of ["prep.mjs", "orbits.mjs"]) {
+    const theirs = join(dirname(src), f);
+    if (!readFileSync(theirs).equals(readFileSync(join(import.meta.dirname, "rgs", f)))) {
+        throw new Error(`${f} differs from tools/rgs/${f}: copy ${theirs} over, or the daily refresh undoes it`);
+    }
+}
 let s = readFileSync(src, "utf8");
 const once = (from, to) => {
     const n = s.split(from).length - 1;

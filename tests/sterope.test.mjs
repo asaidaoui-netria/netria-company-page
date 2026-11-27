@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Eleventy from "@11ty/eleventy";
@@ -63,7 +63,7 @@ test("Sterope has the shell, no test hooks, and its data", () => {
   assert.match(page, /^<!doctype html>\n<html lang="en">/);
   assert.match(page, /<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">/);
   assert.doesNotMatch(page, /window\.__l1|window\.__agentTools|Sterope Prototype|claude:viewport/);
-  assert.ok(JSON.parse(read("sterope/data.json")).ids.length > 4000);
+  assert.ok(JSON.parse(read("sterope/data.json")).ids.length >= 1000); // under tools/rgs/refuse.mjs's floor (half the committed map), so the daily data never fails it
   assert.ok(STATIC.includes("sterope"));
 });
 
@@ -87,4 +87,14 @@ test("Sterope's share tags point at a tracked 1200x630 PNG", () => {
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
   for (const tag of ['property="og:image:alt"', 'name="twitter:image"', 'property="og:image:width" content="1200"']) assert.ok(page.includes(tag), tag);
   assert.doesNotMatch(page, /PLACEHOLDER/);
+});
+
+test("the build refuses a prototype whose layout code differs from the daily refresh's", () => {
+  const proto = mkdtempSync(join(tmpdir(), "sterope-proto-"));
+  copyFileSync(join(root, "tools/rgs/orbits.mjs"), join(proto, "orbits.mjs"));
+  writeFileSync(join(proto, "prep.mjs"), "// tuned\n");
+  const run = spawnSync(process.execPath, [join(root, "tools/build-sterope.mjs"), join(proto, "rivers.html"), join(proto, "data.json")], { encoding: "utf8" });
+  rmSync(proto, { recursive: true, force: true });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /prep\.mjs differs from tools\/rgs\/prep\.mjs/);
 });

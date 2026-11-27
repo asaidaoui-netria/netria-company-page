@@ -1,10 +1,13 @@
-# Builds the site with Eleventy and publishes _site to GitHub Pages.
+# Builds the site with Eleventy and publishes _site to GitHub Pages: on every push to main, and once a day so
+# Sterope (/sterope/) shows the latest Lightning Network snapshot (tools/refresh-sterope.mjs).
 # Requires Settings → Pages → Source: "GitHub Actions".
 name: Deploy
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "30 7 * * *" # daily; LDK publishes a new snapshot several times a day, so any hour works
   workflow_dispatch:
 
 permissions:
@@ -29,6 +32,10 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
+      - id: refresh
+        run: node tools/refresh-sterope.mjs sterope/data.json # keeps the committed data, with a warning, if anything fails
+        continue-on-error: true # a failure, a crash or a hang keeps the committed data, and the site still deploys
+        timeout-minutes: 12
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
@@ -36,3 +43,8 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
+      - name: Report a stale Sterope
+        if: steps.refresh.outcome != 'success'
+        run: |
+          echo "::error::The site is published, but Sterope kept its committed data: see the refresh step's log."
+          exit 1
