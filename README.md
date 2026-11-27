@@ -56,7 +56,7 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 ├── index.html               # Semantic page content and metadata
 ├── robots.txt               # Points crawlers at the sitemap
 ├── legal.njk                # Legal notice and privacy page (/legal/)
-├── work.njk                 # Work page (/work/): what Netria has built; entries in work.11tydata.json, Sterope's demo in assets/sterope-demo.mp4 (a recording of the map's Network and Plot views: re-record it when the map's look changes)
+├── work.njk                 # Work page (/work/): what Netria has built; entries in work.11tydata.json, recorded demos in assets/*-demo.mp4 (Sterope's map, a phone visit to familyclinic.doctor: re-record one when its work's look changes)
 ├── llms.njk                 # Generates llms.txt, a site summary for AI answer engines
 ├── sitemap.njk              # Generates sitemap.xml
 ├── script.js                # Mobile navigation and copy buttons

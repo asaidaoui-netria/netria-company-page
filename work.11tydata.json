@@ -11,20 +11,29 @@
                     "href": "/sterope/"
                 }
             ],
-            "stage": "sterope"
+            "stage": "demo",
+            "demo": {
+                "video": "/assets/sterope-demo.mp4",
+                "poster": "/assets/sterope-demo.jpg"
+            }
         },
         {
             "name": "Family Clinic",
             "kind": "Website · client work",
             "year": "2025–2026",
-            "stage": "clinic",
+            "stage": "demo",
             "line": "Gives the clinic's patients trusted health advice in the language they read best: more than ninety articles by the clinic's doctor, each in French, English and Arabic, in a library that grows with every new batch.",
             "links": [
                 {
                     "label": "Visit familyclinic.doctor",
                     "href": "https://www.familyclinic.doctor/"
                 }
-            ]
+            ],
+            "demo": {
+                "video": "/assets/clinic-demo.mp4",
+                "poster": "/assets/clinic-demo.jpg",
+                "light": true
+            }
         },
         {
             "name": "Xift",

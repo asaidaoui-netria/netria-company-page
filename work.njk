@@ -6,25 +6,20 @@ description: What Netria has built and published, from tools you can open to sit
 ---
 {#- The works (work.11tydata.json) as large names with their words and links. On wide screens one
     preview, pinned beside the list, follows hover and focus (work.js); on phones each preview sits
-    under its work. Each preview is the work itself: Sterope plays a recorded demo (Network, Plot, a route), as tall
-    as the screen, and opens the map when clicked; Xift plays its article's feed loop; Family Clinic
-    shows one article in its three languages. -#}
+    under its work. Each preview is the work itself: Sterope and Family Clinic play recorded demos,
+    as tall as the screen, that open the work when clicked (the map's Network and Plot views and a
+    route; a phone visit from the home page to an article in English, French and Arabic); Xift plays
+    its article's feed loop. -#}
 {%- macro stage(e) %}
-{%- if e.stage == "sterope" %}
-{#- A recorded demo, not the live map; the link beside it is the keyboard's way in. -#}
-<a class="stage stage-sterope" href="{{ e.links[0].href }}" tabindex="-1" aria-hidden="true">
-    <video muted loop playsinline preload="metadata" poster="/assets/sterope-demo.jpg" width="900" height="1350">
-        <source src="/assets/sterope-demo.mp4" type="video/mp4">
+{%- if e.stage == "demo" %}
+{#- A recording, not the live work; the link beside it is the keyboard's way in. -#}
+<a class="stage stage-demo{% if e.demo.light %} stage-demo-light{% endif %}" href="{{ e.links[0].href }}" tabindex="-1" aria-hidden="true">
+    <video muted loop playsinline preload="metadata" poster="{{ e.demo.poster }}" width="900" height="1350">
+        <source src="{{ e.demo.video }}" type="video/mp4">
     </video>
 </a>
 {%- elif e.stage == "xift" %}
 {% include "xift-hook.html" %}
-{%- elif e.stage == "clinic" %}
-<div class="stage stage-clinic">
-    <p lang="fr"><span>FR</span>La vie active après 60 ans : comment préserver son autonomie et sa liberté de vivre</p>
-    <p lang="en"><span>EN</span>An active life after 60: preserving your independence and freedom</p>
-    <p lang="ar" dir="rtl"><span>AR</span>الحياة النشطة بعد سن <bdi dir="ltr">60:</bdi> كيف نحافظ على استقلاليتنا وحريتنا في العيش</p>
-</div>
 {%- endif %}
 {%- endmacro %}
 <section class="work">

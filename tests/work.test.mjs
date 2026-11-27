@@ -37,7 +37,7 @@ test("every local link on the Work page reaches a built page", () => {
 test("each preview is shown once: pinned beside the list on wide screens with a pointer, under its work elsewhere", () => {
   const pane = page.slice(page.indexOf('<div class="work-pane">'));
   const list = page.slice(page.indexOf('<ol class="work-list">'), page.indexOf('<div class="work-pane">'));
-  for (const stage of ["stage-sterope", "feed-hook", "stage-clinic"]) {
+  for (const stage of ['href="/sterope/" tabindex="-1"', "feed-hook", 'href="https://www.familyclinic.doctor/" tabindex="-1"']) {
     assert.equal(list.split(stage).length - 1, 1, `${stage} under its work`);
     assert.equal(pane.split(stage).length - 1, 1, `${stage} in the pane`);
   }
@@ -47,20 +47,22 @@ test("each preview is shown once: pinned beside the list on wide screens with a 
   assert.match(work, /@media \(min-width: 900px\) and \(hover: hover\) \{[\s\S]*\.js \.work-stage \{\s*display: none;[\s\S]*\.js \.work-pane \{\s*display: grid;[\s\S]*\.js \.work-pane > div:not\(\.is-on\) \{\s*visibility: hidden;/);
 });
 
-test("Sterope is a recorded demo that opens the map, plays only with motion allowed, and the clinic marker too", () => {
+test("Sterope and Family Clinic are recorded demos that open the work and play only with motion allowed", () => {
   assert.doesNotMatch(page, /<iframe/);
-  assert.match(page, /<a class="stage stage-sterope" href="\/sterope\/" tabindex="-1" aria-hidden="true">\s*<video muted loop playsinline preload="metadata" poster="\/assets\/sterope-demo\.jpg"/);
-  assert.doesNotMatch(page, /<video[^>]*autoplay/, "work.js starts it, so reduced motion keeps the poster");
-  for (const file of ["assets/sterope-demo.mp4", "assets/sterope-demo.jpg"]) assert.ok(existsSync(join(out, file)), file);
-  assert.ok(readFileSync(join(root, "assets/sterope-demo.mp4")).length < 3e6, "the demo stays a light download");
+  for (const [href, name, light] of [["/sterope/", "sterope", ""], ["https://www.familyclinic.doctor/", "clinic", " stage-demo-light"]]) {
+    const at = new RegExp(`<a class="stage stage-demo${light}" href="${href.replaceAll(".", "\\.")}" tabindex="-1" aria-hidden="true">\\s*<video muted loop playsinline preload="metadata" poster="/assets/${name}-demo\\.jpg" width="900" height="1350">\\s*<source src="/assets/${name}-demo\\.mp4" type="video/mp4">`);
+    assert.match(page, at, name);
+    for (const file of [`assets/${name}-demo.mp4`, `assets/${name}-demo.jpg`]) assert.ok(existsSync(join(out, file)), file);
+    assert.ok(readFileSync(join(root, `assets/${name}-demo.mp4`)).length < 3e6, `${name}: the demo stays a light download`);
+  }
+  assert.doesNotMatch(page, /<video[^>]*autoplay/, "work.js starts them, so reduced motion keeps the posters");
   assert.match(read("work.js"), /prefers-reduced-motion: no-preference[\s\S]*video\.play\(\)/);
+  assert.match(read("work.js"), /querySelectorAll\("\.stage-demo video"\)/);
   assert.match(page, /<script src="\/work\.js\?v=[0-9a-f]{10}" defer><\/script>/);
   const css = read("styles.css");
   const work = css.slice(css.indexOf("/* Work page (/work/)"), css.indexOf("/* End of the Work page */"));
-  assert.match(work, /\.stage-sterope \{[^}]*height: calc\(100svh - var\(--header-height\) - 4rem\);/);
-  const motion = work.match(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/)[0];
-  assert.match(motion, /animation: clinic-sweep/);
-  assert.doesNotMatch(work.replace(motion, ""), /animation:/);
+  assert.match(work, /\.stage-demo \{[^}]*height: calc\(100svh - var\(--header-height\) - 4rem\);/);
+  assert.doesNotMatch(work, /animation:/, "the page's own CSS animates nothing; the Xift loop's rules sit with its article");
 });
 
 test("the Xift preview is the same loop as its article's", () => {

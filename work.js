@@ -1,8 +1,8 @@
 // Work page: on wide screens the pinned preview follows the work under the pointer or the
-// keyboard focus (works without a preview keep the last one). Sterope's demo plays only while it
+// keyboard focus (works without a preview keep the last one). A recorded demo plays only while it
 // is on screen and shown, and never with reduced motion (its poster stays).
 const works = document.querySelectorAll(".work-list > li");
-const demos = [...document.querySelectorAll(".stage-sterope video")];
+const demos = [...document.querySelectorAll(".stage-demo video")];
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 const inView = new Set();
 
