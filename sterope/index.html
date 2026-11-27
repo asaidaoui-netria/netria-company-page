@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cvEuiCg6Fya9s0mH/EJWvasVlxzEh3fooL6nsBC3ZJA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jTnXe67o48l5stWYdNrNZdsFr4TnlKykjqqA1e3Ud9o='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Sterope</title>
 <meta name="description" content="A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://www.netria.dev/sterope/">
 <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+<link rel="alternate" type="text/markdown" href="/sterope/data.md">
+<link rel="alternate" type="application/json" href="/sterope/data.json">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.netria.dev/sterope/#app","name":"Sterope","url":"https://www.netria.dev/sterope/","description":"A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two.","applicationCategory":"Visualization","operatingSystem":"Any","browserRequirements":"Requires WebGL","isAccessibleForFree":true,"creator":{"@type":"Organization","@id":"https://www.netria.dev/#organization","name":"Netria","url":"https://www.netria.dev/"},"about":{"@id":"https://www.netria.dev/sterope/#data"}},{"@type":"Dataset","@id":"https://www.netria.dev/sterope/#data","name":"Lightning Network gossip snapshot (Sterope)","url":"https://www.netria.dev/sterope/","isAccessibleForFree":true,"creator":{"@type":"Organization","@id":"https://www.netria.dev/#organization","name":"Netria","url":"https://www.netria.dev/"},"description":"The public Lightning Network as its nodes announce it, from LDK's Rapid Gossip Sync: every node with its channels, capacity, fees and addresses, and every channel's capacity and fee policy in both directions. One snapshot, refreshed daily; no balances or payments.","keywords":["Lightning Network","Bitcoin","payment channels","gossip","network graph"],"isBasedOn":"https://rapidsync.lightningdevkit.org/snapshot/v2/0","distribution":{"@type":"DataDownload","contentUrl":"https://www.netria.dev/sterope/data.json","encodingFormat":"application/json"},"subjectOf":{"@type":"TechArticle","name":"Sterope's data: what each field means","url":"https://www.netria.dev/sterope/data.md","encodingFormat":"text/markdown"}}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.netria.dev/sterope/">
 <meta property="og:title" content="Sterope">
@@ -2796,14 +2799,15 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
           }) };
         } },
       { name: 'network_facts', read: true,
-        description: 'The figures of the "i" panel: when the snapshot was taken, nodes, channels, liquidity, channel sizes, fees, channels per node, Tor-only share, and the largest nodes and channels.',
+        description: 'The figures of the "i" panel: when the snapshot was taken, nodes, channels, liquidity, channel sizes, fees, channels per node, Tor-only share, the largest nodes and channels, and where to download the whole snapshot for your own analysis, with a page describing its fields.',
         inputSchema: { type: 'object', properties: { top: { type: 'integer', minimum: 0, maximum: 5, description: 'How many of the largest nodes and channels to list; 5 if left out' } } },
         run: ({ top }) => {
           top = topOf(top, 5);
           const row = (i) => ({ name: tag(i), channels: D.deg[i], capacity_btc: toBtc(D.cap[i]) });
           const fees = []; for (let m = 0; m < M; m++) { if (C.en[m] & 1) fees.push(C.p1[m]); if (C.en[m] & 2) fees.push(C.p2[m]); }
           const bigCh = [...Array(M).keys()].sort((x, y) => C.cap[y] - C.cap[x]).slice(0, top);
-          return { snapshot: D.meta.time + ' UTC, LDK Rapid Gossip Sync, Lightning mainnet', nodes: drawn, channels: M, liquidity_btc: Math.round(D.meta.capacityBtc),
+          return { snapshot: D.meta.time + ' UTC, LDK Rapid Gossip Sync, Lightning mainnet',
+            whole_snapshot: { data: new URL('data.json', document.baseURI).href, fields: 'https://www.netria.dev/sterope/data.md' }, nodes: drawn, channels: M, liquidity_btc: Math.round(D.meta.capacityBtc),
             average_channel_btc: toBtc(C.cap.reduce((s, v) => s + v, 0) / M), median_channel_btc: toBtc(median(C.cap.slice())), median_fee_ppm: median(fees),
             channels_per_node_average: +(2 * M / drawn).toFixed(1), channels_per_node_median: median(byDeg.map((i) => D.deg[i])),
             tor_only_share: +(byDeg.filter((i) => addrKind[i] === 0).length / drawn).toFixed(3),

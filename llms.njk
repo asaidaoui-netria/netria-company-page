@@ -12,10 +12,13 @@ Contact: {{ site.email }}
 
 ## Pages
 
+Every page also has a Markdown copy at its address with `.md` in place of the last slash (`/index.md` for the home page), linked from its head; [llms-full.txt]({{ site.url }}/llms-full.txt) holds them all in one file.
+
 - [Home]({{ site.url }}/): what Netria does and how to get in touch
 - [Work]({{ site.url }}/work/): what Netria has built and published: Sterope, the Family Clinic website, the Xift add-on and the decision models explainer
 - [Articles]({{ site.url }}/articles/): notes on building custom software and automating the work around it
 - [Sterope]({{ site.url }}/sterope/): a 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two
+- [Sterope's data]({{ site.url }}/sterope/data.md): the snapshot behind the map as one JSON file, free to download and refreshed daily, and what each of its fields means
 {%- if collections.articles.length %}
 
 ## Articles

@@ -67,6 +67,18 @@ const TITLE = "Sterope";
 const DESCRIPTION = "A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two.";
 const IMAGE = "https://www.netria.dev/assets/og-sterope.png";
 const IMAGE_ALT = "Lightning Network nodes as small systems on a dark field, with a 12-channel route drawn across them as rivers, one colour per hop.";
+// For agents: the data and its description, and what the page and the data are (schema.org; no licence yet, the owner's call).
+const ORG = { "@type": "Organization", "@id": "https://www.netria.dev/#organization", name: "Netria", url: "https://www.netria.dev/" };
+const LD = JSON.stringify({ "@context": "https://schema.org", "@graph": [
+    { "@type": "WebApplication", "@id": `${URL}#app`, name: TITLE, url: URL, description: DESCRIPTION, applicationCategory: "Visualization",
+        operatingSystem: "Any", browserRequirements: "Requires WebGL", isAccessibleForFree: true, creator: ORG, about: { "@id": `${URL}#data` } },
+    { "@type": "Dataset", "@id": `${URL}#data`, name: "Lightning Network gossip snapshot (Sterope)", url: URL, isAccessibleForFree: true, creator: ORG,
+        description: "The public Lightning Network as its nodes announce it, from LDK's Rapid Gossip Sync: every node with its channels, capacity, fees and addresses, and every channel's capacity and fee policy in both directions. One snapshot, refreshed daily; no balances or payments.",
+        keywords: ["Lightning Network", "Bitcoin", "payment channels", "gossip", "network graph"],
+        isBasedOn: "https://rapidsync.lightningdevkit.org/snapshot/v2/0",
+        distribution: { "@type": "DataDownload", contentUrl: `${URL}data.json`, encodingFormat: "application/json" },
+        subjectOf: { "@type": "TechArticle", name: "Sterope's data: what each field means", url: `${URL}data.md`, encodingFormat: "text/markdown" } },
+] });
 const head = `<!doctype html>
 <html lang="en">
 <head>
@@ -78,6 +90,9 @@ const head = `<!doctype html>
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="${URL}">
 <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+<link rel="alternate" type="text/markdown" href="/sterope/data.md">
+<link rel="alternate" type="application/json" href="/sterope/data.json">
+<script type="application/ld+json">${LD}</script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="${URL}">
 <meta property="og:title" content="${TITLE}">

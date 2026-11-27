@@ -23,8 +23,8 @@ test("every local file the homepage references is published", () => {
   const refs = [...read("index.html").matchAll(/(?:src|href|srcset)="([^"#:]+)"/g)].map((m) => m[1]);
   for (const ref of refs) {
     const path = ref.replace(/^\//, "");
-    // Files must match a tracked file exactly; Eleventy builds articles/ and pages (paths ending in /).
-    assert.ok(tracked.has(path) || path.startsWith("articles/") || path.endsWith("/"), `${ref} does not match a tracked file's exact name`);
+    // Files must match a tracked file exactly; Eleventy builds articles/, pages (paths ending in /) and their Markdown copies (agents/).
+    assert.ok(tracked.has(path) || path.startsWith("articles/") || path.endsWith("/") || path.endsWith(".md"), `${ref} does not match a tracked file's exact name`);
     assert.ok(built(path) || built(join(path, "index.html")), `${ref} is missing from the build`);
   }
   for (const path of ["signal.js", "assets/fonts/fusion-pixel-12px-monospaced-latin.otf.woff2", "CNAME"]) {

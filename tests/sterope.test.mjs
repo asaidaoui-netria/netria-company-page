@@ -98,3 +98,11 @@ test("the build refuses a prototype whose layout code differs from the daily ref
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /prep\.mjs differs from tools\/rgs\/prep\.mjs/);
 });
+
+test("data.md describes every field of data.json, is published as it is, and llms.txt links it", () => {
+  const doc = read("sterope/data.md"), data = JSON.parse(read("sterope/data.json"));
+  for (const k of [...Object.keys(data), ...Object.keys(data.meta), ...Object.keys(data.ch)]) assert.ok(doc.includes("`" + k + "`"), `data.md doesn't name ${k}`);
+  assert.equal(readFileSync(join(out, "sterope/data.md"), "utf8"), doc);
+  assert.ok(!existsSync(join(out, "sterope/data/index.html")), "Eleventy rendered data.md as a page");
+  assert.match(readFileSync(join(out, "llms.txt"), "utf8"), /\]\(https:\/\/www\.netria\.dev\/sterope\/data\.md\)/);
+});

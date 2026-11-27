@@ -16,9 +16,25 @@ const SITE = { url: "https://www.netria.dev", name: "Netria", email: "hello@netr
 
 export default function (eleventyConfig) {
     STATIC.forEach((path) => eleventyConfig.addPassthroughCopy(path));
-    ["README.md", "docs/**", "tests/**", ".agents/**", ".claude/**", ".codex/**"].forEach((glob) => eleventyConfig.ignores.add(glob));
+    ["README.md", "sterope/*.md", "docs/**", "tests/**", ".agents/**", ".claude/**", ".codex/**"].forEach((glob) => eleventyConfig.ignores.add(glob));
 
     eleventyConfig.addGlobalData("site", SITE);
+
+    // The layer for agents: each page's Markdown copy (agents/), linked from its head, and llms-full.txt with all of them.
+    // The Work page's words, for its copy too.
+    eleventyConfig.addGlobalData("work", async () => JSON.parse(await readFile("work.11tydata.json", "utf8")));
+    eleventyConfig.addFilter("mdUrl", (url) => (url === "/" ? "/index.md" : url.replace(/\/$/, ".md")));
+    eleventyConfig.addFilter("absUrl", (href) => new URL(href, `${SITE.url}/`).href);
+    // An article's source as its copy; template tags (the model explorer) become a pointer to the page.
+    eleventyConfig.addFilter("mdBody", (src) => src.replace(/\{%[\s\S]*?%\}/g, "*(Interactive on the web page.)*"));
+    eleventyConfig.on("eleventy.after", async ({ directories, results }) => {
+        const first = ["/index.md", "/work.md", "/sterope/data.md", "/articles.md"];
+        const rank = (url) => first.indexOf(url) + 1 || (url === "/legal.md" ? 9 : 5); // articles in their list's order
+        const copies = results.filter((r) => r.url?.endsWith(".md")).map(({ url, content }) => ({ url, content }));
+        copies.push({ url: "/sterope/data.md", content: await readFile("sterope/data.md", "utf8") });
+        copies.sort((a, b) => rank(a.url) - rank(b.url));
+        await writeFile(join(directories.output, "llms-full.txt"), copies.map((c) => c.content.trim()).join("\n\n---\n\n") + "\n");
+    });
     // Preview: reload the page on changes instead of patching it in place, which would undo
     // what scripts like explorer.js set up after load.
     eleventyConfig.setServerOptions({ domDiff: false });

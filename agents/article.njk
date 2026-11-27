@@ -1,0 +1,14 @@
+---
+pagination:
+    data: collections.articles
+    size: 1
+    alias: post
+permalink: "/articles/{{ post.page.fileSlug }}.md"
+---
+# {{ post.data.title | safe }}
+
+{{ post.data.description | safe }}
+
+{% if post.data.author %}By {{ post.data.author.name | safe }}, {% endif %}{{ post.date | readableDate }}{% if post.data.updated %}, updated {{ post.data.updated | readableDate }}{% endif %}. Web page: {{ site.url }}{{ post.url }}
+
+{{ post.rawInput | mdBody | safe }}

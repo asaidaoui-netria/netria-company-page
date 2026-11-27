@@ -1,8 +1,6 @@
 ---
 layout: base.njk
 permalink: /work/
-title: Work
-description: What Netria has built and published, from tools you can open to sites in daily use, with notes on how each was made.
 ---
 {#- The works (work.11tydata.json) as large names with their words and links. On wide screens one
     preview, pinned beside the list, follows hover and focus (work.js); on phones each preview sits
@@ -62,3 +60,15 @@ description: What Netria has built and published, from tools you can open to sit
     </div>
 </section>
 <script src="/work.js" defer></script>
+<script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": {{ description | dump | safe }},
+        "itemListElement": [
+            {%- for e in entries %}
+            { "@type": "ListItem", "position": {{ loop.index }}, "item": { "@type": "CreativeWork", "name": {{ e.name | dump | safe }}, "genre": {{ e.kind | dump | safe }}, "description": {{ e.line | dump | safe }}, "url": {{ e.links[0].href | absUrl | dump | safe }}, "creator": { "@id": "{{ site.url }}/#organization" } } }{{ "," if not loop.last }}
+            {%- endfor %}
+        ]
+    }
+</script>

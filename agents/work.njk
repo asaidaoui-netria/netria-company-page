@@ -1,0 +1,24 @@
+---
+permalink: /work.md
+---
+# {{ work.title | safe }}
+
+{{ work.description | safe }}
+
+Web page: {{ site.url }}/work/
+{% for e in work.entries %}
+## {{ e.name | safe }}
+
+{{ e.kind | safe }}, {{ e.year }}
+
+{{ e.line | safe }}
+
+{% for l in e.links %}- [{{ l.label | safe }}]({{ l.href | absUrl }})
+{% endfor %}
+{%- if e.notes %}
+How it was built:
+
+{% for n in e.notes %}- [{{ n.label | safe }}]({{ n.href | absUrl }})
+{% endfor %}
+{%- endif %}
+{%- endfor %}

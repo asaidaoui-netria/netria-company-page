@@ -1,0 +1,13 @@
+---
+permalink: /articles.md
+---
+# Articles
+
+Notes from Netria on building custom software and automating the work around it.
+
+Web page: {{ site.url }}/articles/. Each article below also has its own copy, at its address with .md in place of the last slash.
+{% for post in collections.articles %}
+## [{{ post.data.title | safe }}]({{ site.url }}{{ post.url }})
+
+{{ post.date | readableDate }}. {{ post.data.description | safe }}
+{% endfor %}
