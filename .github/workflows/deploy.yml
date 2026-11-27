@@ -41,6 +41,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      # deploy-pages looks the upload up a second later and has found none, though it was listed soon after (2026-11-27);
+      # wait, up to 2 minutes, until the same lookup sees it. Re-running a failed run leaves two uploads: dispatch a new one.
+      - name: Wait until GitHub lists the upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 24); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq .total_count || echo 0)
+            if [ "$n" -ge 1 ]; then echo "listed after $(( (i - 1) * 5 )) s"; exit 0; fi
+            sleep 5
+          done
+          echo "::warning::The upload is still not listed after 2 minutes; deploying anyway."
       - id: deployment
         uses: actions/deploy-pages@v5
       - name: Report a stale Sterope
