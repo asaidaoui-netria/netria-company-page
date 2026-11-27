@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eP08JPi3sCmPsiMXCf+lRcgV8MjLtIwjX1Z0nAFH+f8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cvEuiCg6Fya9s0mH/EJWvasVlxzEh3fooL6nsBC3ZJA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Sterope</title>
 <meta name="description" content="A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two.">
 <meta name="theme-color" content="#000000">
@@ -226,7 +226,6 @@ small { font-size: 0.85em; font-weight: 400; color: var(--muted); }
 .rt-out .stats { margin: 6px -6px 0; }
 .via .link { padding: 0; }
 .big .list button span:first-child { white-space: normal; overflow-wrap: anywhere; } /* a narrow phone wraps names rather than cut two alike */
-#about .table .note { margin: 4px 6px 0; }
 .cols [data-sort] { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-block: -4px; padding-block: 4px; color: inherit; white-space: nowrap; }
 .cols [data-sort]::before { content: ""; width: 7px; height: 5px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: 0.35; } /* largest first; faint until picked */
 .cols [data-sort][aria-pressed="true"] { color: var(--fg); }
@@ -2216,7 +2215,6 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
     }
     { // the facts of the snapshot: ten rows each; the nodes sort by channels or capacity, each its own ten
     const bigCh = [...Array(M).keys()].sort((x, y) => C.cap[y] - C.cap[x] || C.blk[x] - C.blk[y]).slice(0, 10); // a tie: the older channel
-    const last = C.cap[bigCh[9]], tied = C.cap.filter((v) => v === last).length - bigCh.filter((m) => C.cap[m] === last).length;
     const bigN = { deg: byCap.slice().sort((x, y) => D.deg[y] - D.deg[x]).slice(0, 10), cap: byCap.slice(0, 10) }; // a tie: the larger other measure
     const unit = (s) => s.replace(/ (BTC|sats?|ppm)$/, ' <small>$1</small>');
     const nodeRows = (k) => bigN[k].map((i) => `<li><button type="button" data-node="${i}"><span>${esc(label(i))}</span><span>${nf.format(D.deg[i])}</span><span>${unit(btc(D.cap[i]))}</span></button></li>`).join('');
@@ -2234,8 +2232,7 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
         <ol class="list">${nodeRows('cap')}</ol></section>
       <section class="table pairs"><h3>Largest channels</h3>
         <div class="cols"><span>Between</span><span></span><span>Capacity</span></div>
-        <ol class="list">${bigCh.map((m) => `<li>${node(C.a[m])}${node(C.b[m])}<span>${unit(btc(C.cap[m]))}</span></li>`).join('')}</ol>
-        ${tied ? `<p class="note">${nf.format(tied)} more at ${unit(btc(last))}</p>` : ''}</section>
+        <ol class="list">${bigCh.map((m) => `<li>${node(C.a[m])}${node(C.b[m])}<span>${unit(btc(C.cap[m]))}</span></li>`).join('')}</ol></section>
       <section class="net"><h3>Network</h3><dl class="stats">${[
         ['Average channel', unit(btc(C.cap.reduce((s, v) => s + v, 0) / M))], ['Median channel', unit(btc(median(C.cap.slice())))],
         ['Median fee', `${nf.format(median(fees))} <small>ppm</small>`], ['Channels per node, average', (2 * M / drawn).toFixed(1)],
