@@ -49,6 +49,8 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 ├── assets/                  # Logos, favicons, fonts, and social artwork
 ├── docs/superpowers/        # Approved design and implementation plan (not published)
 ├── tests/                   # Node contract tests (not published)
+├── sterope/                 # Sterope, the Lightning Network map, as built by tools/build-sterope.mjs (don't edit by hand)
+├── tools/                   # build-sterope.mjs <rivers.html> <data.json>: rebuilds sterope/ from the prototype (not published)
 ├── CNAME                    # Custom-domain configuration
 ├── eleventy.config.js       # What gets built and published
 ├── index.html               # Semantic page content and metadata
@@ -95,4 +97,4 @@ The pages should also be checked at 320px, 768px, 1024px, and 1440px widths, wit
 
 ## Deployment
 
-Every push to `main` runs `.github/workflows/deploy.yml`: it installs dependencies, runs the tests, builds with Eleventy, and publishes `_site/` to GitHub Pages. Only the homepage files listed in `eleventy.config.js` and the rendered articles are published; a failing test stops the deploy. Built pages load `styles.css` and the scripts with a content hash (`?v=…`), so a deploy never pairs new HTML with a stylesheet a browser cached from the previous one. The repository's Pages source must be set to **GitHub Actions**, and the custom domain `www.netria.dev` is configured in the Pages settings.
+Every push to `main` runs `.github/workflows/deploy.yml`: it installs dependencies, runs the tests, builds with Eleventy, and publishes `_site/` to GitHub Pages. Only the files listed in `eleventy.config.js` (the homepage files and `sterope/`) and the rendered pages are published; a failing test stops the deploy. Built pages load `styles.css` and the scripts with a content hash (`?v=…`), so a deploy never pairs new HTML with a stylesheet a browser cached from the previous one. The repository's Pages source must be set to **GitHub Actions**, and the custom domain `www.netria.dev` is configured in the Pages settings.

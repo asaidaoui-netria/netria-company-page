@@ -5,7 +5,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { modelExplorer } from "./_includes/model-explorer.js";
 
-export const STATIC = ["index.html", "styles.css", "script.js", "signal.js", "pixels.js", "explorer.js", "count.js", "assets", "CNAME", "robots.txt"];
+export const STATIC = ["index.html", "styles.css", "script.js", "signal.js", "pixels.js", "explorer.js", "count.js", "assets", "CNAME", "robots.txt", "sterope"];
 
 // GitHub Pages lets browsers reuse these for 10 minutes; content-versioned URLs keep a deploy
 // from pairing new HTML with an old cached stylesheet or script.
