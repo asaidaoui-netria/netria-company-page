@@ -4,7 +4,7 @@
             "name": "Sterope",
             "kind": "Web app",
             "year": "2026",
-            "line": "A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two. Its Plot view sets every node against up to three measures, such as capacity, channels, fees or k-core, to show how the network is built. Its data refreshes every day.",
+            "line": "See how the Lightning Network is really connected and where its money sits. Look up any node, compare the ways a payment could reach another by fee, odds of success and lock time, and plot every node by capacity, fees or reach to spot the well-connected, well-priced ones. Updated every day.",
             "links": [
                 {
                     "label": "Open Sterope",
@@ -18,7 +18,7 @@
             "kind": "Website · client work",
             "year": "2025–2026",
             "stage": "clinic",
-            "line": "The website and health library of a family medical clinic: over ninety articles, each in French, English and Arabic, with the Arabic laid out right to left.",
+            "line": "Gives the clinic's patients trusted health advice in the language they read best: more than ninety articles by the clinic's doctor, each in French, English and Arabic, in a library that grows with every new batch.",
             "links": [
                 {
                     "label": "Visit familyclinic.doctor",
@@ -30,7 +30,7 @@
             "name": "Xift",
             "kind": "Firefox add-on · open source",
             "year": "2026",
-            "line": "Collapses noisy posts on X into one-line bars, judged by a decision model. It runs on your own OpenRouter key, or on a model on your own computer.",
+            "line": "A calmer X feed. Rage bait, engagement bait, empty posts and self-promotion fold away into one line, so the posts worth reading stand out. It learns from what you keep and hide, and can run on your own computer instead of the cloud.",
             "links": [
                 {
                     "label": "Source on GitHub",
@@ -57,7 +57,7 @@
             "name": "Decision models: a System 1 for software",
             "kind": "Explainer · interactive",
             "year": "2026",
-            "line": "Decision models answer typed questions with a confidence score instead of text. What they are, how they work, and what is still unproven, with an explorer of the models out today.",
+            "line": "A plain-language guide to decision models, a new kind of AI that answers a question with a score you can act on instead of a paragraph to read: what they are good for, where they fall short, and which ones you can use today.",
             "links": [
                 {
                     "label": "Read it",
