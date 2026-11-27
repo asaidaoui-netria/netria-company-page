@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-RJRyqhOclWNYHaxCAs8F0gMKTOoYQWtM2gPwQz+I42o='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eP08JPi3sCmPsiMXCf+lRcgV8MjLtIwjX1Z0nAFH+f8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Sterope</title>
 <meta name="description" content="A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two.">
 <meta name="theme-color" content="#000000">
@@ -346,14 +346,14 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
 }
 </style>
 
-<canvas id="gl" tabindex="0" aria-label="Map of the Lightning Network graph from the snapshot. In the Network view and plots with a Z axis drag to rotate, in flat plots drag to pan; scroll or pinch to zoom; click a node to inspect it."></canvas>
+<canvas id="gl" tabindex="0" aria-label="Map of the Lightning Network graph from the snapshot. In the Lightning Network view and plots with a Z axis drag to rotate, in flat plots drag to pan; scroll or pinch to zoom; click a node to inspect it."></canvas>
 <div id="axes" hidden></div>
 <div class="cluster">
-  <button class="pill" id="pill" type="button" popovertarget="controls" aria-label="Controls"><span id="pillText">Network</span><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></button>
+  <button class="pill" id="pill" type="button" popovertarget="controls" aria-label="Controls"><span id="pillText">Lightning Network</span><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></button>
   <form class="controls glass" id="controls" autocomplete="off" popover>
     <fieldset class="seg">
       <legend class="sr">View</legend>
-      <input type="radio" name="view" id="v-network" value="network"><label for="v-network">Network</label>
+      <input type="radio" name="view" id="v-network" value="network"><label for="v-network">Lightning Network</label>
       <input type="radio" name="view" id="v-plot" value="plot"><label for="v-plot">Plot</label>
     </fieldset>
     <fieldset class="pick" id="pick" hidden>
@@ -374,7 +374,7 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
   <div class="plate"><h2 id="aboutName">Sterope</h2><button class="x" type="button" popovertarget="about" popovertargetaction="hide" aria-label="Close"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></div>
   <p class="sub"></p>
   <div class="text" tabindex="0" role="region" aria-labelledby="aboutName"></div>
-  <p class="sub keys"><span><kbd>1</kbd> Network</span><span><kbd>2</kbd> Plot</span><span><kbd>/</kbd> Find node</span><span><kbd>Esc</kbd> Close</span><span><kbd>Drag</kbd> <span id="dragDoes"></span></span><span><kbd>Right drag</kbd> Move</span><span><kbd>Scroll</kbd> Zoom</span></p>
+  <p class="sub keys"><span><kbd>1</kbd> Lightning Network</span><span><kbd>2</kbd> Plot</span><span><kbd>/</kbd> Find node</span><span><kbd>Esc</kbd> Close</span><span><kbd>Drag</kbd> <span id="dragDoes"></span></span><span><kbd>Right drag</kbd> Move</span><span><kbd>Scroll</kbd> Zoom</span></p>
 </div>
 <div class="tip" id="tip" hidden><span class="row"></span></div>
 <div class="hint" id="hint" role="tooltip" hidden><b></b><span></span></div>
@@ -2202,7 +2202,7 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
     fillPicker();
     const pillWidth = () => document.documentElement.style.setProperty('--pill-w', $('#pill').offsetWidth + 'px'); // the hover card keeps clear of it
     function renderHud() {
-      const pillText = view === 'network' ? 'Network' : 'Plot';
+      const pillText = view === 'network' ? 'Lightning Network' : 'Plot';
       $('#pillText').textContent = pillText;
       $('#pill').setAttribute('aria-label', `Controls: ${pillText}`);
       pillWidth();
@@ -2813,10 +2813,10 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
             largest_by_capacity: byCap.slice(0, top).map(row), largest_by_channels: byDeg.slice(0, top).map(row),
             largest_channels: bigCh.map((m) => ({ between: [tag(C.a[m]), tag(C.b[m])], capacity_btc: toBtc(C.cap[m]) })) };
         } },
-      { name: 'select_node', description: 'Select a node on screen: the view flies to it, its card opens, and in Network its partners and their onward hops light up. Only when the user asks to see something; questions need none of the view tools.',
+      { name: 'select_node', description: 'Select a node on screen: the view flies to it, its card opens, and in the Lightning Network view its partners and their onward hops light up. Only when the user asks to see something; questions need none of the view tools.',
         inputSchema: { type: 'object', properties: { node: NODE }, required: ['node'] },
         run: ({ node }) => { const i = findOne(node); select(i, true); return { selected: nodeBrief(i), view }; } },
-      { name: 'show_hops', description: `Light a node's channel rivers out to a distance, in the Network view (switched to if needed). ${HOP_WORDS} The page draws up to distance 4. Only when the user asks to see something.`,
+      { name: 'show_hops', description: `Light a node's channel rivers out to a distance, in the Lightning Network view (switched to if needed). ${HOP_WORDS} The page draws up to distance 4. Only when the user asks to see something.`,
         inputSchema: { type: 'object', properties: { node: { ...NODE, description: 'A node name, the start of its pubkey, or the short form these tools return; the selected node if left out' }, distance: { type: 'integer', minimum: 1, maximum: 4, description: 'How far to light; all four if left out' } } },
         run: ({ node, distance }) => {
           if (distance != null) { distance = Math.trunc(distance); if (!(distance >= 1 && distance <= 4)) throw new Error('distance is 1 to 4'); }
@@ -2830,7 +2830,7 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
           dirty = true;
           return `Lighting ${tag(sel)}'s rivers out to ${distance ? 'distance ' + distance : 'distance 4'}.`;
         } },
-      { name: 'set_view', description: 'Switch between Network (nodes held by their channels) and Plot (nodes placed by measures). In Plot, optionally pick the measures on the axes: x, then y, then z. Only when the user asks to see something.',
+      { name: 'set_view', description: 'Switch between the Lightning Network view ("network": nodes held by their channels) and Plot ("plot": nodes placed by measures). In Plot, optionally pick the measures on the axes: x, then y, then z. Only when the user asks to see something.',
         inputSchema: { type: 'object', properties: { view: { type: 'string', enum: ['network', 'plot'] },
           axes: { type: 'array', maxItems: 3, items: { type: 'string', enum: Object.keys(DIMS) }, description: 'Measure keys for x, y, z. The c… keys (channel measures) need a selected node.' } }, required: ['view'] },
         run: ({ view: v, axes }) => {
