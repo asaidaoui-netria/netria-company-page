@@ -1,0 +1,69 @@
+---
+layout: base.njk
+permalink: /work/
+title: Work
+description: What Netria has built and published, from tools you can open to sites in daily use, with notes on how each was made.
+---
+{#- The works (work.11tydata.json) as large names with their words and links. On wide screens one
+    preview, pinned beside the list, follows hover and focus (work.js); on phones each preview sits
+    under its work. Each preview is the work itself: Sterope plays a recorded demo (Network, Plot, a route), as tall
+    as the screen, and opens the map when clicked; Xift plays its article's feed loop; Family Clinic
+    shows one article in its three languages. -#}
+{%- macro stage(e) %}
+{%- if e.stage == "sterope" %}
+{#- A recorded demo, not the live map; the link beside it is the keyboard's way in. -#}
+<a class="stage stage-sterope" href="{{ e.links[0].href }}" tabindex="-1" aria-hidden="true">
+    <video muted loop playsinline preload="metadata" poster="/assets/sterope-demo.jpg" width="900" height="1350">
+        <source src="/assets/sterope-demo.mp4" type="video/mp4">
+    </video>
+</a>
+{%- elif e.stage == "xift" %}
+{% include "xift-hook.html" %}
+{%- elif e.stage == "clinic" %}
+<div class="stage stage-clinic">
+    <p lang="fr"><span>FR</span>La vie active après 60 ans : comment préserver son autonomie et sa liberté de vivre</p>
+    <p lang="en"><span>EN</span>An active life after 60: preserving your independence and freedom</p>
+    <p lang="ar" dir="rtl"><span>AR</span>الحياة النشطة بعد سن <bdi dir="ltr">60:</bdi> كيف نحافظ على استقلاليتنا وحريتنا في العيش</p>
+</div>
+{%- endif %}
+{%- endmacro %}
+<section class="work">
+    <div class="work-grid">
+        <div class="work-main">
+            <h1>{{ title }}</h1>
+            <p class="article-lede">{{ description }}</p>
+
+            <ol class="work-list">
+                {%- for e in entries %}
+                <li data-work="{{ loop.index0 }}"{% if loop.first %} class="is-on"{% endif %}>
+                    <p class="work-kind">{{ e.kind }} · {{ e.year }}</p>
+                    <h2 class="work-name{% if not e.stage %} work-name-small{% endif %}">{{ e.name }}</h2>
+                    <p>{{ e.line }}</p>
+                    <ul class="work-links">
+                        {%- for l in e.links %}
+                        <li><a href="{{ l.href }}">{{ l.label }}</a></li>
+                        {%- endfor %}
+                    </ul>
+                    {%- if e.notes %}
+                    <ul class="work-notes" aria-label="How {{ e.name }} was built">
+                        {%- for n in e.notes %}
+                        <li><a href="{{ n.href }}">{{ n.label }}</a></li>
+                        {%- endfor %}
+                    </ul>
+                    {%- endif %}
+                    {%- if e.stage %}
+                    <div class="work-stage">{{ stage(e) }}</div>
+                    {%- endif %}
+                </li>
+                {%- endfor %}
+            </ol>
+        </div>
+
+        <div class="work-pane">
+            {%- for e in entries %}{% if e.stage %}
+            <div data-work="{{ loop.index0 }}"{% if loop.first %} class="is-on"{% endif %}>{{ stage(e) }}</div>
+            {%- endif %}{% endfor %}
+        </div>
+    </div>
+</section>
+<script src="/work.js" defer></script>

@@ -1,0 +1,70 @@
+{
+    "entries": [
+        {
+            "name": "Sterope",
+            "kind": "Web app",
+            "year": "2026",
+            "line": "A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two. Its Plot view sets every node against up to three measures, such as capacity, channels, fees or k-core, to show how the network is built. Its data refreshes every day.",
+            "links": [
+                {
+                    "label": "Open Sterope",
+                    "href": "/sterope/"
+                }
+            ],
+            "stage": "sterope"
+        },
+        {
+            "name": "Family Clinic",
+            "kind": "Website · client work",
+            "year": "2025–2026",
+            "stage": "clinic",
+            "line": "The website and health library of a family medical clinic: over ninety articles, each in French, English and Arabic, with the Arabic laid out right to left.",
+            "links": [
+                {
+                    "label": "Visit familyclinic.doctor",
+                    "href": "https://www.familyclinic.doctor/"
+                }
+            ]
+        },
+        {
+            "name": "Xift",
+            "kind": "Firefox add-on · open source",
+            "year": "2026",
+            "line": "Collapses noisy posts on X into one-line bars, judged by a decision model. It runs on your own OpenRouter key, or on a model on your own computer.",
+            "links": [
+                {
+                    "label": "Source on GitHub",
+                    "href": "https://github.com/asaidaoui-netria/xift"
+                }
+            ],
+            "notes": [
+                {
+                    "label": "Putting a decision model to work on my X feed",
+                    "href": "/articles/decision-model-x-feed/"
+                },
+                {
+                    "label": "I moved my X feed filter onto my laptop. Same API, different scores",
+                    "href": "/articles/local-decision-models/"
+                },
+                {
+                    "label": "I ran my X feed filter inside Firefox. It works, at a second a post",
+                    "href": "/articles/decision-model-in-firefox/"
+                }
+            ],
+            "stage": "xift"
+        },
+        {
+            "name": "Decision models: a System 1 for software",
+            "kind": "Explainer · interactive",
+            "year": "2026",
+            "line": "Decision models answer typed questions with a confidence score instead of text. What they are, how they work, and what is still unproven, with an explorer of the models out today.",
+            "links": [
+                {
+                    "label": "Read it",
+                    "href": "/articles/decision-models/"
+                }
+            ],
+            "stage": null
+        }
+    ]
+}

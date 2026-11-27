@@ -44,7 +44,7 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 ```text
 .
 ├── .github/workflows/       # Build and deploy to GitHub Pages
-├── _includes/               # Article page templates
+├── _includes/               # Page templates, and the Xift feed loop the Work page shares with its article
 ├── articles/                # Markdown articles, listing and feed
 ├── assets/                  # Logos, favicons, fonts, and social artwork
 ├── docs/superpowers/        # Approved design and implementation plan (not published)
@@ -56,9 +56,11 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 ├── index.html               # Semantic page content and metadata
 ├── robots.txt               # Points crawlers at the sitemap
 ├── legal.njk                # Legal notice and privacy page (/legal/)
+├── work.njk                 # Work page (/work/): what Netria has built; entries in work.11tydata.json, Sterope's demo in assets/sterope-demo.mp4 (a recording of the map's Network and Plot views: re-record it when the map's look changes)
 ├── llms.njk                 # Generates llms.txt, a site summary for AI answer engines
 ├── sitemap.njk              # Generates sitemap.xml
 ├── script.js                # Mobile navigation and copy buttons
+├── work.js                  # Work page: the pinned preview follows hover and focus; Sterope's demo plays on screen only
 ├── count.js                 # Visit counter: Cloudflare Web Analytics, asks first in the EU/EEA
 ├── pixels.js                # Moth pixels that follow the scroll (progressive)
 ├── signal.js                # Live WebGPU oscilloscope traces (progressive)
@@ -90,6 +92,7 @@ Check JavaScript syntax and whitespace:
 node --check script.js
 node --check signal.js
 node --check count.js
+node --check work.js
 git diff --check
 ```
 
