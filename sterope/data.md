@@ -4,7 +4,7 @@ Sterope (https://www.netria.dev/sterope/) draws the public Lightning Network fro
 
 ## Where it comes from
 
-Every deploy of the site, and every day at 07:30 UTC, fetches the latest full snapshot from LDK's Rapid Gossip Sync server (https://rapidsync.lightningdevkit.org/snapshot/v2/0), decodes it and lays it out. The file is replaced only by a newer snapshot, and kept as it is if anything fails. `meta.time` says when the snapshot was taken. There is no history: each new file replaces the last.
+Every deploy of the site, and every day at 07:30 and 19:30 UTC, fetches the latest full snapshot from LDK's Rapid Gossip Sync server (https://rapidsync.lightningdevkit.org/snapshot/v2/0), decodes it and lays it out. The file is replaced only by a newer snapshot, and kept as it is if anything fails. `meta.time` says when the snapshot was taken. There is no history: each new file replaces the last.
 
 The snapshot holds what Lightning nodes announce to each other (gossip): channels, their capacity and their fees. It has no balances and no payments, so it can't tell whether a payment would get through or how much flows where. Channels with neither direction enabled are left out, as nearly all of them are closed on-chain but still in gossip (`meta.disabledLeftOut` counts them). A channel closed recently whose other side still says enabled can remain.
 
