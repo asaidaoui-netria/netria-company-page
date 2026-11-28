@@ -22,6 +22,8 @@
 <meta property="og:image:alt" content="Lightning Network nodes as small systems on a dark field, with a 12-channel route drawn across them as rivers, one colour per hop.">
 <meta property="og:site_name" content="Netria">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sterope">
+<meta name="twitter:description" content="A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two.">
 <meta name="twitter:image" content="https://www.netria.dev/assets/og-sterope.png">
 <meta name="twitter:image:alt" content="Lightning Network nodes as small systems on a dark field, with a 12-channel route drawn across them as rivers, one colour per hop.">
 <style>
@@ -347,7 +349,8 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
   .card details::details-content { transition: none !important; } /* apart: where it is unknown, its whole rule is dropped */
 }
 </style>
-
+</head>
+<body>
 <canvas id="gl" tabindex="0" aria-label="Map of the Lightning Network graph from the snapshot. In the Lightning Network view and plots with a Z axis drag to rotate, in flat plots drag to pan; scroll or pinch to zoom; click a node to inspect it."></canvas>
 <div id="axes" hidden></div>
 <div class="cluster">
@@ -2963,4 +2966,5 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
   }
 })();
 </script>
+</body>
 </html>

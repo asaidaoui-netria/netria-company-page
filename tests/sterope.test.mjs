@@ -85,7 +85,11 @@ test("Sterope's share tags point at a tracked 1200x630 PNG", () => {
   assert.ok(tracked.has(img.slice(1)));
   const png = readFileSync(join(root, img));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
-  for (const tag of ['property="og:image:alt"', 'name="twitter:image"', 'property="og:image:width" content="1200"']) assert.ok(page.includes(tag), tag);
+  for (const tag of ['property="og:image:alt"', 'name="twitter:card" content="summary_large_image"', 'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image"', 'property="og:image:width" content="1200"']) assert.ok(page.includes(tag), tag);
+  // the share tags sit in an explicit <head>, closed before the page's body, like the other pages
+  const [h, b] = [page.indexOf("</head>\n<body>"), page.indexOf('<canvas id="gl"')];
+  assert.ok(h > page.indexOf('name="twitter:image:alt"') && h < b, "</head><body> before the canvas, after the share tags");
+  assert.ok(page.endsWith("</body>\n</html>\n"));
   assert.doesNotMatch(page, /PLACEHOLDER/);
 });
 

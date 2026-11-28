@@ -103,11 +103,16 @@ const head = `<!doctype html>
 <meta property="og:image:alt" content="${IMAGE_ALT}">
 <meta property="og:site_name" content="Netria">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${TITLE}">
+<meta name="twitter:description" content="${DESCRIPTION}">
 <meta name="twitter:image" content="${IMAGE}">
 <meta name="twitter:image:alt" content="${IMAGE_ALT}">
 ${fonts}`;
 const out = join(import.meta.dirname, "..", "sterope"); // the repo's, wherever the build is run from
 mkdirSync(out, { recursive: true });
-writeFileSync(join(out, "index.html"), head + s + "</html>\n");
+// The prototype is an artifact body with no <head>/<body> of its own; close the head explicitly, as the other pages do,
+// for link-preview crawlers that look for </head>.
+once('\n<canvas id="gl"', '</head>\n<body>\n<canvas id="gl"');
+writeFileSync(join(out, "index.html"), head + s + "</body>\n</html>\n");
 copyFileSync(data, join(out, "data.json"));
 console.log(`sterope/index.html, script sha256-${hash}`);
