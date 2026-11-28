@@ -64,7 +64,7 @@ const csp = [
 const URL = "https://www.netria.dev/sterope/";
 const TITLE = "Sterope";
 // The owner's share words and image (D3). The image shows a 12-channel cheapest route.
-const DESCRIPTION = "A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two.";
+const DESCRIPTION = "A 3D map of the public Lightning Network, refreshed daily: the largest nodes, their channels, and the cheapest route between any two.";
 const IMAGE = "https://www.netria.dev/assets/og-sterope.png";
 const IMAGE_ALT = "Lightning Network nodes as small systems on a dark field, with a 12-channel route drawn across them as rivers, one colour per hop.";
 // For agents: the data and its description, and what the page and the data are (schema.org; no licence yet, the owner's call).
