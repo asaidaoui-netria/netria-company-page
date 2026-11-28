@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jTnXe67o48l5stWYdNrNZdsFr4TnlKykjqqA1e3Ud9o='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-c6phzt+B0Gc3l+ZXuNKa8GmBd/zDl5l3JeKfU+p/beQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Sterope</title>
 <meta name="description" content="A 3D map of the public Lightning Network, drawn from one Rapid Gossip Sync snapshot: the largest nodes, their channels, and the cheapest route between any two.">
 <meta name="theme-color" content="#000000">
@@ -1067,10 +1067,10 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
       { key: 'lock', name: 'Shortest lock', tip: 'The shortest total time lock; the fewest hops of those' },
       { key: 'likely', name: 'Likeliest', tip: 'The best odds that every channel holds enough' },
       { key: 'wide', name: 'Widest', tip: 'The route whose smallest channel is largest; the fewest hops of those' },
-      { key: 'pricey', name: 'Priciest', tip: 'The costliest route no longer than the longest above whose fees a wallet would still pay (LDK’s default limit, 1% + 50 sats); if every route above costs more, the costliest of them' },
+      { key: 'pricey', name: 'Priciest', tip: 'The costliest route no longer than the longest above whose fees a wallet would still pay (a default limit of 1% + 50 sats); if every route above costs more, the costliest of them' },
     ];
     const RT_COLS = [['Hops', 'The channels the payment crosses'], ['Fee', 'What the nodes in between charge, in sats'], ['Lock', 'How long the payment could be stuck if a node stalls, in blocks of about 10 minutes'],
-      ['Odds', 'The chance every channel holds enough, on LDK’s default guess that a channel’s balance mostly sits near one end']];
+      ['Odds', 'The chance every channel holds enough, assuming a channel’s balance mostly sits near one end']];
     let pickTo = false; // the next node clicked on the map is the route's end
     const PICK_SAY = 'Click a node on the map';
     let rt = null, rtAmt = 100000, rtCrit = 'fewest'; // rt: the routes from the selected node to rt.to; rtCrit: the one drawn, null for none
@@ -2224,7 +2224,7 @@ kbd { font: inherit; color: var(--fg); background: var(--fill); padding: 1px 8px
     const sortBy = (k) => `<button type="button" data-sort="${k}" aria-pressed="${k === 'cap'}" aria-label="Sort by ${k === 'cap' ? 'capacity' : 'channels'}">${k === 'cap' ? 'Capacity' : 'Channels'}</button>`;
     const node = (i) => `<button type="button" data-node="${i}"><span>${esc(label(i))}</span></button>`;
     const fees = []; for (let m = 0; m < M; m++) { if (C.en[m] & 1) fees.push(C.p1[m]); if (C.en[m] & 2) fees.push(C.p2[m]); }
-    about.querySelector('.sub').innerHTML = `<span>LDK Rapid Gossip Sync, Lightning mainnet</span><time datetime="${esc(D.meta.time.replace(' ', 'T'))}Z">${esc(D.meta.time)} UTC</time>`;
+    about.querySelector('.sub').innerHTML = `<span>Lightning mainnet</span><time datetime="${esc(D.meta.time.replace(' ', 'T'))}Z">${esc(D.meta.time)} UTC</time>`;
     about.querySelector('.text').innerHTML = `
       <dl class="figs">
         <div><dt>Nodes</dt><dd>${nf.format(drawn)}</dd></div>
