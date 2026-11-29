@@ -2480,9 +2480,13 @@ main + .footer {
 /* Work page (/work/): an LED tunnel of the works (work.js), then All works, a plain index of them all.
    Without scripts the index is the page. */
 .work {
-    width: min(calc(100% - 2rem), 76rem);
-    margin: 0 auto;
     padding: calc(var(--header-height) + clamp(3rem, 8vw, 6rem)) 0 clamp(3rem, 8vw, 5rem);
+}
+
+.work h1,
+#all-work {
+    width: min(calc(100% - 2rem), 76rem);
+    margin-inline: auto;
 }
 
 .work h1 {
@@ -2589,6 +2593,359 @@ main + .footer {
     height: auto;
     margin-top: 1.5rem;
     border: 1px solid var(--color-border);
+}
+
+/* The tunnel state: work-live, set before first paint wherever WebGL2 exists, and taken off by workOff().
+   The tunnel fills the screen under the header, the panel names the page, and All works keeps one line
+   per work (kind · year, name, primary link), so nothing hidden is focusable or fetched. */
+.work-tunnel {
+    display: none;
+}
+
+html.work-live {
+    overscroll-behavior-y: none;
+}
+
+.work-live .work {
+    padding-top: 0;
+}
+
+.work-live .work-tunnel {
+    --ax: 0px;
+    --ay: 0px;
+    --aw: 100%;
+    --ah: 100%;
+    display: block;
+    position: relative;
+    overflow: clip;
+    height: calc(100svh - var(--header-height));
+    margin: var(--header-height) 0 clamp(3rem, 8vw, 6rem);
+    container-type: size;
+}
+
+.work-live .work h1,
+.work-say {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.work-live #all-work :is(.work-line, .work-notes, .work-poster, .work-links li + li) {
+    display: none;
+}
+
+.work-live .work-index > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    padding: 1rem 0;
+}
+
+.work-live .work-index :is(.work-kind, .work-name, .work-links) {
+    margin: 0;
+}
+
+.work-live .work-index .work-name {
+    font-size: 1.3rem;
+}
+
+.work-tunnel canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* The panel: a bottom sheet in a portrait tunnel, a left column in a landscape one. --ax, --ay, --aw and
+   --ah are the scene area beside it (work.js sets them), which the meter and the hint sit against. */
+.work-panel {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    height: clamp(210px, 36cqh, 270px);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto minmax(0, auto) auto;
+    align-content: start;
+    gap: 0.5rem 1.5rem;
+    padding: 18px 1rem 14px;
+    overflow: hidden;
+    background: linear-gradient(to top, var(--color-bg) 82%, rgba(5, 7, 6, 0));
+}
+
+/* Open, nothing gives way: the panel scrolls instead. */
+.work-panel.is-open {
+    grid-template-rows: auto max-content auto;
+    align-content: start;
+    height: auto;
+    max-height: 82%;
+    overflow-y: auto;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg);
+}
+
+.work-panel-top,
+.work-entry {
+    grid-column: 1 / -1;
+}
+
+.work-panel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.work-count {
+    margin: 0;
+    color: var(--color-dim);
+    font: 12px/1 var(--font-pixel);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.work-steps {
+    display: flex;
+    gap: 6px;
+}
+
+.work-steps button {
+    width: 36px;
+    height: 32px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-signal);
+    background: var(--color-surface);
+    font: 14px/1 var(--font-pixel);
+    cursor: pointer;
+}
+
+.work-steps button:hover {
+    background: var(--color-signal-dark);
+}
+
+.work-steps button[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* Only the description gives way when the panel is short. */
+.work-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    transition: opacity 0.14s;
+}
+
+.work-entry > * {
+    flex-shrink: 0;
+}
+
+.work-panel .work-kind {
+    margin: 0;
+    color: var(--color-signal);
+    font: 12px/1.2 var(--font-pixel);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.work-panel .work-name {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+.work-panel .work-line {
+    display: -webkit-box;
+    flex-shrink: 1;
+    min-height: 0;
+    margin: 0;
+    max-width: 46ch;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+/* A shorter sheet keeps whole lines of the description (with a one-line name; a longer name clips it). */
+@container (max-height: 690px) {
+    .work-panel .work-line {
+        -webkit-line-clamp: 2;
+    }
+}
+
+@container (max-height: 620px) {
+    .work-panel .work-line {
+        -webkit-line-clamp: 1;
+    }
+}
+
+.work-panel .work-links,
+.work-panel .work-notes {
+    margin: 4px 0 0;
+}
+
+.work-panel:not(.is-open) .work-notes {
+    display: none;
+}
+
+.work-panel.is-open .work-line {
+    display: block;
+}
+
+.work-more,
+.work-all {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    color: var(--color-dim);
+    background: none;
+    font: 12px var(--font-pixel);
+    text-decoration: underline;
+    text-transform: uppercase;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.work-all {
+    color: var(--color-signal);
+}
+
+@container (min-aspect-ratio: 11/10) {
+    .work-panel {
+        inset: 0 auto 0 0;
+        width: clamp(260px, 34cqw, 440px);
+        height: auto;
+        align-content: center;
+        gap: 14px 1.5rem;
+        padding: 40px;
+        background: linear-gradient(to right, var(--color-bg) 80%, rgba(5, 7, 6, 0));
+    }
+
+    .work-panel.is-open {
+        max-height: none;
+        border-top: 0;
+    }
+
+    .work-entry {
+        gap: 12px;
+    }
+
+    .work-panel .work-name {
+        font-size: clamp(32px, 3.4cqw, 48px);
+    }
+
+    .work-panel .work-line {
+        font-size: 16px;
+        -webkit-line-clamp: 5;
+    }
+}
+
+/* Enough height in the column for the longest description. */
+@container (min-aspect-ratio: 11/10) and (min-height: 640px) {
+    .work-panel .work-line {
+        -webkit-line-clamp: 10;
+    }
+}
+
+/* A short tunnel (a phone held sideways): the count, the name, the steps and More, until More opens it. */
+@container (min-aspect-ratio: 11/10) and (max-height: 500px) {
+    .work-panel {
+        padding-block: 20px;
+    }
+
+    .work-panel:not(.is-open) :is(.work-kind, .work-line, .work-links, .work-all) {
+        display: none;
+    }
+}
+
+/* The depth meter: one tick per work on the right of the scene area; 8px bars with thumb-sized targets. */
+.work-meter {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--ay) + var(--ah) / 2);
+    right: calc(100% - var(--ax) - var(--aw) + 2px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    transform: translateY(-50%);
+}
+
+.work-meter button {
+    box-sizing: content-box;
+    width: 14px;
+    height: 8px;
+    padding: 5px 8px;
+    border: 0;
+    background: var(--color-border-strong);
+    background-clip: content-box;
+    cursor: pointer;
+    transition: width 0.2s, background-color 0.2s;
+}
+
+.work-meter button[aria-current="true"] {
+    width: 26px;
+    background-color: var(--color-signal);
+}
+
+.work-hint {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--ay) + 14px);
+    left: var(--ax);
+    width: var(--aw);
+    margin: 0;
+    color: var(--color-dim);
+    font: 12px var(--font-pixel);
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+@media (pointer: fine) {
+    .work-hint span:first-child {
+        display: none;
+    }
+}
+
+@media not all and (pointer: fine) {
+    .work-hint span:last-child {
+        display: none;
+    }
+}
+
+/* A link to a work: its text stays hidden until work.js has shown that work. */
+.work-hash .work-entry {
+    visibility: hidden;
+}
+
+/* The visit-count prompt (count.js) keeps clear of the meter, and of the panel on portrait phones, and
+   stays under the header so the open phone menu covers it. */
+.work-live .count-ask {
+    right: calc(1rem + 44px);
+    z-index: 900;
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+    .work-live .count-ask {
+        top: calc(var(--header-height) + 0.75rem);
+        bottom: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .work-entry,
+    .work-meter button {
+        transition: none;
+    }
 }
 
 /* End of the Work page */

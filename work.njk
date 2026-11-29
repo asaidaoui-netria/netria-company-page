@@ -4,7 +4,8 @@ permalink: /work/
 ---
 {#- The works (work.11tydata.json): the page is a three.js tunnel (work.js) with every work below as a
     plain index, which is the whole page without scripts. Each work's words come from workText, so
-    the index and the tunnel's panel (added by work.js) say the same thing. -#}
+    the index and the tunnel's panel (built here with the first work, then filled by work.js) say the
+    same thing. -#}
 {%- macro workText(e, inPanel) %}
 <p class="work-kind">{{ e.kind }} · {{ e.year }}</p>
 {%- if inPanel %}
@@ -26,8 +27,48 @@ permalink: /work/
 </ul>
 {%- endif %}
 {%- endmacro %}
+<script>
+    // Before first paint: the tunnel state (work-live) wherever WebGL2 exists; work-hash keeps the panel's
+    // build-time text hidden until work.js has shown the work the link names. workOff() is the one way back
+    // to the plain list: the script tags' onerror and work.js's stop() call it.
+    if (window.WebGL2RenderingContext) {
+        document.documentElement.classList.add("work-live");
+        if (location.hash.length > 1) document.documentElement.classList.add("work-hash");
+    }
+    function workOff() {
+        document.documentElement.classList.remove("work-live", "work-hash");
+        for (const li of document.querySelectorAll(".work-index > li[data-slug]")) {
+            li.id = li.dataset.slug;
+            if (location.hash === "#" + li.id) li.scrollIntoView();
+        }
+    }
+</script>
 <div class="work">
     <h1>{{ title }}</h1>
+    <section class="work-tunnel" aria-label="Works, one at a time">
+        <canvas aria-hidden="true"></canvas>
+        <div class="work-panel" tabindex="-1">
+            <div class="work-panel-top">
+                <p class="work-count">Work · <span>01 / {{ (entries.length | string).padStart(2, "0") }}</span></p>
+                <div class="work-steps">
+                    <button class="work-prev" type="button" aria-label="Previous work" aria-disabled="true">&lt;</button>
+                    <button class="work-next" type="button" aria-label="Next work">&gt;</button>
+                </div>
+            </div>
+            <div class="work-entry">
+                {{- workText(entries[0], true) }}
+            </div>
+            <button class="work-more" type="button" aria-expanded="false">More</button>
+            <a class="work-all" href="#all-work">All works</a>
+        </div>
+        <div class="work-meter" role="group" aria-label="Works">
+            {%- for e in entries %}
+            <button type="button" aria-label="Show {{ e.name }}"{% if loop.first %} aria-current="true"{% endif %}></button>
+            {%- endfor %}
+        </div>
+        <p class="work-hint"><span>Swipe up to fly forward</span><span>Scroll to fly forward</span></p>
+        <p class="work-say" aria-live="polite"></p>
+    </section>
     <section id="all-work">
         <h2>All works</h2>
         <p class="work-intro">{{ description }}</p>
@@ -41,6 +82,14 @@ permalink: /work/
             </li>
             {%- endfor %}
         </ol>
+        <script>
+            // While the page parses: with the tunnel on, the entries' ids move to data-slug, so a link to
+            // /work/#xift doesn't jump down to the list. workOff() puts them back.
+            if (document.documentElement.classList.contains("work-live")) for (const li of document.querySelectorAll(".work-index > li")) {
+                li.dataset.slug = li.id;
+                li.removeAttribute("id");
+            }
+        </script>
     </section>
 </div>
 <script type="application/ld+json">
@@ -55,3 +104,5 @@ permalink: /work/
         ]
     }
 </script>
+<script src="/assets/vendor/three@0.147.0/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous" defer onerror="workOff()"></script>
+<script src="/work.js" type="module" onerror="workOff()"></script>

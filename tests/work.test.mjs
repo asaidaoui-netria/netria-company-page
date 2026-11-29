@@ -23,6 +23,8 @@ const listAt = page.indexOf('<section id="all-work"');
 const list = page.slice(listAt, page.indexOf("</section>", listAt));
 const css = read("styles.css");
 const workCss = css.slice(css.indexOf("/* Work page (/work/)"), css.indexOf("/* End of the Work page */"));
+const tunnelAt = page.indexOf('<section class="work-tunnel"');
+const tunnel = page.slice(tunnelAt, listAt);
 
 test("All works lists every work with its words, links and notes", () => {
   assert.deepEqual(entries.map((e) => e.slug), ["sterope", "family-clinic", "xift", "decision-models"]);
@@ -56,9 +58,11 @@ test("recordings stay light, and every work without one has a known cover", () =
       assert.match(list, new RegExp(`<img class="work-poster" src="${e.demo.poster.replaceAll(".", "\\.")}"[^>]*loading="lazy"`));
     } else assert.ok(e.cover, `${e.name}: a cover`);
     const li = list.slice(list.indexOf(`<li id="${e.slug}"`), list.indexOf(">", list.indexOf(`<li id="${e.slug}"`)));
-    assert.equal(li.includes(`data-video="${e.demo?.video}"`), !!e.demo, `${e.name}: data-video`);
+    assert.equal(li.includes(" data-video="), !!e.demo, `${e.name}: data-video`);
+    if (e.demo) assert.ok(li.includes(`data-video="${e.demo.video}"`), `${e.name}: data-video value`);
     assert.equal(li.includes(" data-light"), !!e.demo?.light, `${e.name}: data-light`);
-    assert.equal(li.includes(`data-cover="${e.cover}"`), !!e.cover, `${e.name}: data-cover`);
+    assert.equal(li.includes(" data-cover="), !!e.cover, `${e.name}: data-cover`);
+    if (e.cover) assert.ok(li.includes(`data-cover="${e.cover}"`), `${e.name}: data-cover value`);
     if (e.cover) assert.ok(MOTIFS.includes(e.cover), `${e.name}: ${e.cover}`);
   }
   assert.doesNotMatch(page, /<video/, "work.js creates the videos");
@@ -82,4 +86,35 @@ test("the Work page is linked from every page's navigation, the sitemap and llms
   assert.match(page.slice(page.indexOf('id="navMenu"')), /<a href="\/work\/" aria-current="page">Work<\/a>/);
   assert.ok(built("sitemap.xml").includes("<loc>https://www.netria.dev/work/</loc>"));
   assert.match(built("llms.txt"), /\[Work\]\(https:\/\/www\.netria\.dev\/work\/\)/);
+});
+
+test("the page picks its state before first paint, and one function hands back the list", () => {
+  const first = page.match(/<main id="main">\s*<script>([\s\S]*?)<\/script>/)[1];
+  assert.match(first, /WebGL2RenderingContext/);
+  assert.match(first, /classList\.add\("work-live"\)/);
+  assert.match(first, /function workOff\(\)/);
+  assert.ok(tunnelAt > 0 && page.indexOf("<h1>Work</h1>") < tunnelAt && tunnelAt < listAt);
+  assert.match(list, /<\/ol>\s*<script>[^<]*dataset\.slug[^<]*<\/script>/, "ids move right after the list");
+  assert.match(page, /<script src="\/assets\/vendor\/three@0\.147\.0\/three\.min\.js" integrity="sha384-vV17nr\/rMaJqmeZkFUzXLpHdQ\+ME5QHKdydaqqN\+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous" defer onerror="workOff\(\)"><\/script>\s*<script src="\/work\.js\?v=[0-9a-f]{10}" type="module" onerror="workOff\(\)"><\/script>/);
+  assert.doesNotMatch(page, /<script[^>]+src="https?:/, "no external scripts");
+});
+
+test("the tunnel's panel and meter are built with the first work", () => {
+  assert.match(tunnel, /<canvas aria-hidden="true"><\/canvas>/);
+  assert.match(tunnel, /<p class="work-count">Work · <span>01 \/ 04<\/span><\/p>/);
+  assert.ok(text(tunnel).includes(`<h2 class="work-name">${entries[0].name}</h2>`));
+  assert.equal(tunnel.split('aria-label="Show ').length - 1, entries.length);
+  assert.match(tunnel, /<a class="work-all" href="#all-work">All works<\/a>/);
+  assert.match(tunnel, /aria-live="polite"/);
+  assert.doesNotMatch(tunnel, /\sid="/, "the panel's copy adds no ids");
+});
+
+test("CSS: no tunnel without work-live; with it, one line per work and no pull-to-refresh", () => {
+  assert.match(workCss, /\.work-tunnel \{[^}]*display: none;/);
+  assert.match(workCss, /\.work-live \.work-tunnel \{[^}]*height: calc\(100svh - var\(--header-height\)\);/);
+  assert.match(workCss, /\.work-live #all-work :is\(\.work-line, \.work-notes, \.work-poster, \.work-links li \+ li\) \{\s*display: none;/);
+  assert.match(workCss, /html\.work-live \{[^}]*overscroll-behavior-y: none;/);
+  assert.match(workCss, /\.work-live \.count-ask \{/);
+  assert.match(workCss, /\.work-live \.work-tunnel \{[^}]*container-type: size;/);
+  assert.match(workCss, /@container \(min-aspect-ratio: 11\/10\)/, "landscape is the tunnel's own shape");
 });
