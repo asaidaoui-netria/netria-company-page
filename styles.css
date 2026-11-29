@@ -2519,7 +2519,8 @@ main + .footer {
 .work-kind {
     margin: 0 0 0.5rem;
     color: var(--color-dim);
-    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
 }
 
 .work-name {
@@ -2554,10 +2555,32 @@ main + .footer {
     list-style: none;
 }
 
+.work-links {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+.work-links a,
+.work-notes a {
+    color: var(--color-signal);
+    text-decoration: none;
+}
+
+.work-links a:hover,
+.work-notes a:hover {
+    text-decoration: underline;
+}
+
 .work-notes {
     flex-direction: column;
     gap: 0.35rem;
     font-size: 0.9rem;
+}
+
+.work-notes li::before {
+    content: "→";
+    margin-right: 0.6rem;
+    color: var(--color-dim);
 }
 
 .work-poster {

@@ -55,6 +55,10 @@ test("recordings stay light, and every work without one has a known cover", () =
       assert.ok(readFileSync(join(root, e.demo.video.slice(1))).length < 3e6, `${e.name}: under 3 MB`);
       assert.match(list, new RegExp(`<img class="work-poster" src="${e.demo.poster.replaceAll(".", "\\.")}"[^>]*loading="lazy"`));
     } else assert.ok(e.cover, `${e.name}: a cover`);
+    const li = list.slice(list.indexOf(`<li id="${e.slug}"`), list.indexOf(">", list.indexOf(`<li id="${e.slug}"`)));
+    assert.equal(li.includes(`data-video="${e.demo?.video}"`), !!e.demo, `${e.name}: data-video`);
+    assert.equal(li.includes(" data-light"), !!e.demo?.light, `${e.name}: data-light`);
+    assert.equal(li.includes(`data-cover="${e.cover}"`), !!e.cover, `${e.name}: data-cover`);
     if (e.cover) assert.ok(MOTIFS.includes(e.cover), `${e.name}: ${e.cover}`);
   }
   assert.doesNotMatch(page, /<video/, "work.js creates the videos");
