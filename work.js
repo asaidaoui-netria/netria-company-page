@@ -47,7 +47,7 @@ let renderer, scene, camera, walls, area = { x: 0, y: 0, w: 1, h: 1 }, W = 1, H 
 let paused = false, stopped = false, raf = 0, dirty = true, last = 0, lastS = view.s, settledOn = null, lossTimer;
 const videos = []; // per work, once its recording has been asked for: { v, t }
 const media = document.createElement("div"); // the videos sit here, 1px and clipped: display: none stops iOS decoding
-let retryPlay = false, fade = 0, reduced = REDUCE.matches;
+let retryPlay = false, fade = 0, refocus = false, reduced = REDUCE.matches;
 
 // Errors in listeners and timers hand back the list, as a throw inside a frame does.
 const guard = (f) => (...a) => { try { return f(...a); } catch (e) { stop(e); } };
@@ -55,6 +55,7 @@ const guard = (f) => (...a) => { try { return f(...a); } catch (e) { stop(e); } 
 // ---------------------------------------------------------------- the panel and the recordings
 // A new work in focus: More closes, every recording stops, and the panel's words crossfade to the new work's.
 function onCurrent(i) {
+    refocus ||= entry.contains(document.activeElement); // noted before More closes: a hidden note loses its focus
     setOpen(false);
     halt(i);
     clearTimeout(fade);
@@ -79,10 +80,11 @@ function onPaused(p) {
     }
 }
 
-// The panel's words and links come from the work's All works entry. If focus was on a link that goes, it moves
-// to the panel.
+// The panel's words and links come from the work's All works entry. If focus was on a link that goes (and has
+// not moved on elsewhere since), it moves to the panel.
 function fill(i) {
-    const li = works[i].li, had = entry.contains(document.activeElement);
+    const li = works[i].li, had = refocus || entry.contains(document.activeElement);
+    refocus = false;
     for (const k of ["kind", "name", "line"]) entry.querySelector(".work-" + k).textContent = li.querySelector(".work-" + k).textContent.trim();
     entry.querySelector(".work-links").replaceWith(li.querySelector(".work-links").cloneNode(true));
     entry.querySelector(".work-notes")?.remove();
@@ -90,7 +92,7 @@ function fill(i) {
     if (notes) entry.append(notes.cloneNode(true));
     entry.classList.remove("is-out");
     fitLine();
-    if (had) panel.focus({ preventScroll: true });
+    if (had && document.activeElement === document.body) panel.focus({ preventScroll: true });
 }
 
 // The closed panel shows as many whole lines of the description as the space it has left holds (none, if a long
@@ -132,6 +134,7 @@ function recording(i) {
     v.preload = "auto";
     v.addEventListener("playing", guard(() => {
         if (settledOn !== i) return;
+        t.needsUpdate = true; // its current frame now: three.js would otherwise wait for the first frame callback
         items[i].mat.uniforms.map.value = t;
         requestDraw();
     }), { signal });
