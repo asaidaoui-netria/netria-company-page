@@ -165,8 +165,9 @@ function screen(w) {
 }
 
 // Rings of square LED points every 0.9 units, a brighter gate ring between works, and rails along the floor,
-// walls and ceiling. The points fade with distance and brighten while the camera flies (uBoost); the fog fades
-// the rails about four works ahead.
+// walls and ceiling. The points fade with distance, brighten while the camera flies (uBoost) and twinkle slowly:
+// each dims by up to 30% and back over about 8 seconds, out of step with its neighbours (none with reduced
+// motion). The fog fades the rails about four works ahead.
 function corridor(n) {
     const pos = [], bright = [];
     const ring = (z, b, spacing) => {
@@ -179,12 +180,15 @@ function corridor(n) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute("aBright", new THREE.Float32BufferAttribute(bright, 1));
+    const r = rng(bright.length);
+    geo.setAttribute("aSeed", new THREE.Float32BufferAttribute(bright.map(() => r()), 1));
     walls = new THREE.Points(geo, new THREE.ShaderMaterial({
-        uniforms: { uSize: { value: 1.8 }, uBoost: { value: 0 } },
-        vertexShader: `attribute float aBright; uniform float uSize; varying float vA;
+        uniforms: { uSize: { value: 1.8 }, uBoost: { value: 0 }, uTime: time, uReduce: still },
+        vertexShader: `attribute float aBright, aSeed; uniform float uSize, uTime, uReduce; varying float vA;
             void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float d = -mv.z; gl_Position = projectionMatrix * mv;
             gl_PointSize = uSize * clamp(9.0 / d, 0.7, 2.4);
-            vA = aBright * (1.0 - smoothstep(0.0, 36.0, d)) * smoothstep(0.3, 2.0, d); }`,
+            float tw = 1.0 - (1.0 - uReduce) * 0.3 * (0.5 + 0.5 * sin(uTime * 0.8 + aSeed * 6.283));
+            vA = aBright * tw * (1.0 - smoothstep(0.0, 36.0, d)) * smoothstep(0.3, 2.0, d); }`,
         fragmentShader: `uniform float uBoost; varying float vA; void main(){ gl_FragColor = vec4(0.388, 1.0, 0.447, vA * (1.0 + uBoost)); }`,
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
@@ -367,19 +371,27 @@ async function start() {
     resize.observe(tunnel);
     sight.observe(tunnel);
     observers.push(resize, sight);
-    setPaused("hidden", document.hidden);
-    document.addEventListener("visibilitychange", () => setPaused("hidden", document.hidden), { signal });
     // A lost context (a phone switching apps) only pauses: three.js asks for it back and re-inits on restore, and
-    // the pictures upload again. One not back within 3 seconds hands back the list.
+    // the pictures upload again. One not back within 3 seconds of the page being visible hands back the list; while
+    // hidden nothing counts, since a browser may only give the context back once the page is shown again.
+    const lossCount = () => {
+        clearTimeout(lossTimer);
+        if (why.lost && !why.hidden) lossTimer = setTimeout(stop, 3000);
+    };
+    const shown = () => {
+        setPaused("hidden", document.visibilityState === "hidden");
+        lossCount();
+    };
+    shown();
+    document.addEventListener("visibilitychange", shown, { signal });
     canvas.addEventListener("webglcontextlost", () => {
         setPaused("lost", true);
-        clearTimeout(lossTimer);
-        lossTimer = setTimeout(stop, 3000);
+        lossCount();
     }, { signal });
     canvas.addEventListener("webglcontextrestored", () => {
-        clearTimeout(lossTimer);
         for (const t of textures) if (t?.image) t.needsUpdate = true;
         setPaused("lost", false);
+        lossCount();
     }, { signal });
     REDUCE.addEventListener("change", requestDraw, { signal });
     canvas.addEventListener("pointermove", (e) => {
