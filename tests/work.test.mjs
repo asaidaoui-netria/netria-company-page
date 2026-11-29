@@ -123,7 +123,7 @@ test("CSS: no tunnel without work-live; with it, one line per work and no pull-t
 
 test("work.js starts guarded, stops into the list, and survives a lost context", () => {
   assert.match(js, /classList\.contains\("work-live"\)[^\n]*start\(\)\.catch\(stop\)/, "nothing runs without the tunnel");
-  assert.match(js, /workOff\(\)/);
+  assert.match(js, /function stop[\s\S]*?workOff\(\);/, "stop() hands back the list");
   assert.match(js, /failIfMajorPerformanceCaveat: true/);
   assert.match(js, /webglcontextlost/);
   assert.match(js, /webglcontextrestored/);

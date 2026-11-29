@@ -257,12 +257,14 @@ function computeArea() {
     renderer.setSize(W, H, false);
     walls.material.uniforms.uSize.value = 1.8 * renderer.getPixelRatio();
     // Landscape by the panel's container query, min-aspect-ratio: 11/10 (inclusive).
-    area = W * 10 >= H * 11 ? { x: p.right - t.left, y: 0, w: t.right - p.right, h: H } : { x: 0, y: 0, w: W, h: p.top - t.top };
+    // At least 1px each way, should a tall open sheet cover the whole tunnel.
+    area = W * 10 >= H * 11 ? { x: p.right - t.left, y: 0, w: Math.max(1, t.right - p.right), h: H } : { x: 0, y: 0, w: W, h: Math.max(1, p.top - t.top) };
     camera.aspect = W / H;
     camera.setViewOffset(W, H, W / 2 - area.x - area.w / 2, H / 2 - area.y - area.h / 2, W, H);
     camera.updateProjectionMatrix();
     dist = fitDistance(W_S, H_S, 0.72);
     for (const [k, v] of Object.entries({ ax: area.x, ay: area.y, aw: area.w, ah: area.h })) tunnel.style.setProperty("--" + k, v + "px");
+    if (!paused) draw(0); // setSize cleared the canvas: fill it now, so a resize shows no blank frame
     requestDraw();
 }
 
@@ -328,17 +330,21 @@ function frame(now) {
     if (paused || stopped) return;
     const reduce = REDUCE.matches;
     if (dirty || (!reduce && (view.dragging || view.s !== view.target || now - last > 30))) {
-        dirty = false;
-        try {
-            update(Math.min(0.05, (now - last) / 1000), reduce);
-            renderer.render(scene, camera);
-        } catch {
-            stop();
-            return;
-        }
+        draw(Math.min(0.05, (now - last) / 1000));
         last = now;
     }
-    if (!reduce) raf = requestAnimationFrame(frame);
+    if (!reduce && !stopped) raf = requestAnimationFrame(frame);
+}
+
+// One update and render; a throw (a bug in a hook, say) hands back the list.
+function draw(dt) {
+    dirty = false;
+    try {
+        update(dt, REDUCE.matches);
+        renderer.render(scene, camera);
+    } catch (e) {
+        stop(e);
+    }
 }
 
 function setPaused(key, value) {
@@ -363,11 +369,12 @@ async function start() {
     renderer.compile(scene, camera);
     if (renderer.info.programs.some((p) => p.diagnostics?.runnable === false)) throw new Error("a shader failed to compile");
 
-    computeArea();
+    computeArea(); // draws the first frame
+    if (stopped) return; // it threw
     // Out of view counts the fixed header (77px with its border) as covered: at the foot of the page the
     // tunnel's last row stays under it.
     const resize = new ResizeObserver(computeArea);
-    const sight = new IntersectionObserver(([e]) => setPaused("away", !e.isIntersecting), { rootMargin: "-80px 0px 0px" });
+    const sight = new IntersectionObserver((es) => setPaused("away", !es.at(-1).isIntersecting), { rootMargin: "-80px 0px 0px" });
     resize.observe(tunnel);
     sight.observe(tunnel);
     observers.push(resize, sight);
@@ -376,7 +383,7 @@ async function start() {
     // hidden nothing counts, since a browser may only give the context back once the page is shown again.
     const lossCount = () => {
         clearTimeout(lossTimer);
-        if (why.lost && !why.hidden) lossTimer = setTimeout(stop, 3000);
+        if (why.lost && !why.hidden) lossTimer = setTimeout(() => stop(new Error("WebGL context not restored")), 3000);
     };
     const shown = () => {
         setPaused("hidden", document.visibilityState === "hidden");
@@ -407,19 +414,27 @@ async function start() {
     requestDraw();
 }
 
-function stop() {
+// The list comes back whatever happens here (finally), and the reason, if any, goes to the console.
+function stop(reason) {
     if (stopped) return;
     stopped = true;
-    cancelAnimationFrame(raf);
-    clearTimeout(lossTimer);
-    ac.abort();
-    for (const o of observers) o.disconnect();
-    for (const t of textures) t?.dispose();
-    textures.length = 0; // a poster still loading finds itself gone and does nothing
-    scene?.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
-    renderer?.dispose();
-    canvas.remove();
-    workOff();
+    if (reason) console.error("work.js:", reason);
+    try {
+        cancelAnimationFrame(raf);
+        clearTimeout(lossTimer);
+        ac.abort();
+        for (const o of observers) o.disconnect();
+        for (const t of textures) t?.dispose();
+        textures.length = 0; // a poster still loading finds itself gone and does nothing
+        scene?.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+        // dispose() keeps the context and its drawing buffer: give them back. (On a lost context three.js would only
+        // warn that the extension is missing.)
+        if (renderer && !renderer.getContext().isContextLost()) renderer.forceContextLoss();
+        renderer?.dispose();
+        canvas.remove();
+    } finally {
+        workOff();
+    }
 }
 
 if (document.documentElement.classList.contains("work-live")) start().catch(stop);
