@@ -115,6 +115,7 @@ test("CSS: no tunnel without work-live; with it, one line per work and no pull-t
   assert.match(workCss, /\.work-live #all-work :is\(\.work-line, \.work-notes, \.work-poster, \.work-links li \+ li\) \{\s*display: none;/);
   assert.match(workCss, /html\.work-live \{[^}]*overscroll-behavior-y: none;/);
   assert.match(workCss, /\.work-live \.count-ask \{/);
+  assert.match(workCss, /\.work-hash :is\(\.work-entry, \.work-count span\) \{\s*visibility: hidden;/, "a shared link shows no work until work.js picks it");
   assert.match(workCss, /\.work-live \.work-tunnel \{[^}]*container-type: size;/);
   assert.match(workCss, /@container \(min-aspect-ratio: 11\/10\)/, "landscape is the tunnel's own shape");
 });

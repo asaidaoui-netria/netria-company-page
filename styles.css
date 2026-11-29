@@ -2606,8 +2606,10 @@ html.work-live {
     overscroll-behavior-y: none;
 }
 
+/* flow-root keeps the tunnel's top margin inside .work, so main starts at 0 and #main (the skip link) is the top. */
 .work-live .work {
     padding-top: 0;
+    display: flow-root;
 }
 
 .work-live .work-tunnel {
@@ -2708,6 +2710,7 @@ html.work-live {
     font: 12px/1 var(--font-pixel);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.08em;
+    white-space: nowrap;
     text-transform: uppercase;
 }
 
@@ -2825,7 +2828,7 @@ html.work-live {
         height: auto;
         align-content: center;
         gap: 14px 1.5rem;
-        padding: 40px;
+        padding: 40px clamp(20px, 3cqw, 40px);
         background: linear-gradient(to right, var(--color-bg) 80%, rgba(5, 7, 6, 0));
     }
 
@@ -2922,22 +2925,39 @@ html.work-live {
     }
 }
 
-/* A link to a work: its text stays hidden until work.js has shown that work. */
-.work-hash .work-entry {
+/* A link to a work: the panel shows no work, and the meter none, until work.js has shown the one it names. */
+.work-hash :is(.work-entry, .work-count span) {
     visibility: hidden;
 }
 
-/* The visit-count prompt (count.js) keeps clear of the meter, and of the panel on portrait phones, and
-   stays under the header so the open phone menu covers it. */
+.work-hash .work-meter button[aria-current="true"] {
+    width: 14px;
+    background-color: var(--color-border-strong);
+}
+
+/* The visit-count prompt (count.js) keeps clear of the meter and the panel, and stays under the header so
+   the open phone menu covers it. In a portrait screen's sheet it goes to the top of the tunnel. */
 .work-live .count-ask {
     right: calc(1rem + 44px);
     z-index: 900;
 }
 
-@media (max-width: 600px) and (orientation: portrait) {
+@media (orientation: portrait) {
     .work-live .count-ask {
         top: calc(var(--header-height) + 0.75rem);
         bottom: auto;
+    }
+}
+
+/* A screen at least as wide as it is tall has the panel's column (up to ~836px tall; the tunnel is shorter by
+   the header): the prompt starts right of it, by the column's width rule, and scrolls when the screen is short.
+   margin-left: auto keeps it at the right where there is room. */
+@media (min-aspect-ratio: 1/1) {
+    .work-live .count-ask {
+        left: calc(clamp(260px, 34vw, 440px) + 1rem);
+        max-height: calc(100svh - var(--header-height) - 2rem);
+        margin-left: auto;
+        overflow-y: auto;
     }
 }
 
