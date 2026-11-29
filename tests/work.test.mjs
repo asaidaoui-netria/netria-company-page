@@ -25,6 +25,7 @@ const css = read("styles.css");
 const workCss = css.slice(css.indexOf("/* Work page (/work/)"), css.indexOf("/* End of the Work page */"));
 const tunnelAt = page.indexOf('<section class="work-tunnel"');
 const tunnel = page.slice(tunnelAt, listAt);
+const js = read("work.js");
 
 test("All works lists every work with its words, links and notes", () => {
   assert.deepEqual(entries.map((e) => e.slug), ["sterope", "family-clinic", "xift", "decision-models"]);
@@ -118,4 +119,16 @@ test("CSS: no tunnel without work-live; with it, one line per work and no pull-t
   assert.match(workCss, /\.work-hash :is\(\.work-entry, \.work-count span\) \{\s*visibility: hidden;/, "a shared link shows no work until work.js picks it");
   assert.match(workCss, /\.work-live \.work-tunnel \{[^}]*container-type: size;/);
   assert.match(workCss, /@container \(min-aspect-ratio: 11\/10\)/, "landscape is the tunnel's own shape");
+});
+
+test("work.js starts guarded, stops into the list, and survives a lost context", () => {
+  assert.match(js, /classList\.contains\("work-live"\)[^\n]*start\(\)\.catch\(stop\)/, "nothing runs without the tunnel");
+  assert.match(js, /workOff\(\)/);
+  assert.match(js, /failIfMajorPerformanceCaveat: true/);
+  assert.match(js, /webglcontextlost/);
+  assert.match(js, /webglcontextrestored/);
+  assert.match(js, /renderer\.compile\(/);
+  assert.doesNotMatch(js, /precision (?:high|medium|low)p/, "three.js picks the precision");
+  assert.doesNotMatch(js, /powerPreference/);
+  assert.ok(js.includes('Math.min(devicePixelRatio, matchMedia("(pointer: fine)").matches ? 2 : 1.5)'));
 });
