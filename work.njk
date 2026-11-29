@@ -2,64 +2,47 @@
 layout: base.njk
 permalink: /work/
 ---
-{#- The works (work.11tydata.json) as large names with their words and links. On wide screens one
-    preview, pinned beside the list, follows hover and focus (work.js); on phones each preview sits
-    under its work. Each preview is the work itself: Sterope and Family Clinic play recorded demos,
-    as tall as the screen, that open the work when clicked (the map's Network and Plot views and a
-    route; a phone visit from the home page to an article in English, French and Arabic); Xift plays
-    its article's feed loop. -#}
-{%- macro stage(e) %}
-{%- if e.stage == "demo" %}
-{#- A recording, not the live work; the link beside it is the keyboard's way in. -#}
-<a class="stage stage-demo{% if e.demo.light %} stage-demo-light{% endif %}" href="{{ e.links[0].href }}" tabindex="-1" aria-hidden="true">
-    <video muted loop playsinline preload="metadata" poster="{{ e.demo.poster }}" width="900" height="1350">
-        <source src="{{ e.demo.video }}" type="video/mp4">
-    </video>
-</a>
-{%- elif e.stage == "xift" %}
-{% include "xift-hook.html" %}
+{#- The works (work.11tydata.json): the page is a three.js tunnel (work.js) with every work below as a
+    plain index, which is the whole page without scripts. Each work's words come from workText, so
+    the index and the tunnel's panel (added by work.js) say the same thing. -#}
+{%- macro workText(e, inPanel) %}
+<p class="work-kind">{{ e.kind }} · {{ e.year }}</p>
+{%- if inPanel %}
+<h2 class="work-name">{{ e.name }}</h2>
+{%- else %}
+<h3 class="work-name"><a href="#{{ e.slug }}">{{ e.name }}</a></h3>
+{%- endif %}
+<p class="work-line">{{ e.line }}</p>
+<ul class="work-links">
+    {%- for l in e.links %}
+    <li><a href="{{ l.href }}">{{ l.label }}</a></li>
+    {%- endfor %}
+</ul>
+{%- if e.notes %}
+<ul class="work-notes" aria-label="How {{ e.name }} was built">
+    {%- for n in e.notes %}
+    <li><a href="{{ n.href }}">{{ n.label }}</a></li>
+    {%- endfor %}
+</ul>
 {%- endif %}
 {%- endmacro %}
-<section class="work">
-    <div class="work-grid">
-        <div class="work-main">
-            <h1>{{ title }}</h1>
-            <p class="article-lede">{{ description }}</p>
-
-            <ol class="work-list">
-                {%- for e in entries %}
-                <li data-work="{{ loop.index0 }}"{% if loop.first %} class="is-on"{% endif %}>
-                    <p class="work-kind">{{ e.kind }} · {{ e.year }}</p>
-                    <h2 class="work-name{% if not e.stage %} work-name-small{% endif %}">{{ e.name }}</h2>
-                    <p>{{ e.line }}</p>
-                    <ul class="work-links">
-                        {%- for l in e.links %}
-                        <li><a href="{{ l.href }}">{{ l.label }}</a></li>
-                        {%- endfor %}
-                    </ul>
-                    {%- if e.notes %}
-                    <ul class="work-notes" aria-label="How {{ e.name }} was built">
-                        {%- for n in e.notes %}
-                        <li><a href="{{ n.href }}">{{ n.label }}</a></li>
-                        {%- endfor %}
-                    </ul>
-                    {%- endif %}
-                    {%- if e.stage %}
-                    <div class="work-stage">{{ stage(e) }}</div>
-                    {%- endif %}
-                </li>
-                {%- endfor %}
-            </ol>
-        </div>
-
-        <div class="work-pane">
-            {%- for e in entries %}{% if e.stage %}
-            <div data-work="{{ loop.index0 }}"{% if loop.first %} class="is-on"{% endif %}>{{ stage(e) }}</div>
-            {%- endif %}{% endfor %}
-        </div>
-    </div>
-</section>
-<script src="/work.js" defer></script>
+<div class="work">
+    <h1>{{ title }}</h1>
+    <section id="all-work">
+        <h2>All works</h2>
+        <p class="work-intro">{{ description }}</p>
+        <ol class="work-index">
+            {%- for e in entries %}
+            <li id="{{ e.slug }}"{% if e.demo %} data-video="{{ e.demo.video }}"{% endif %}{% if e.demo.light %} data-light{% endif %}{% if e.cover %} data-cover="{{ e.cover }}"{% endif %}>
+                {{- workText(e, false) }}
+                {%- if e.demo %}
+                <img class="work-poster" src="{{ e.demo.poster }}" alt="" width="900" height="1350" loading="lazy">
+                {%- endif %}
+            </li>
+            {%- endfor %}
+        </ol>
+    </section>
+</div>
 <script type="application/ld+json">
     {
         "@context": "https://schema.org",

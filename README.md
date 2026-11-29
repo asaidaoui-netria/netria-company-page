@@ -44,7 +44,7 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 ```text
 .
 ├── .github/workflows/       # Build and deploy to GitHub Pages
-├── _includes/               # Page templates, and the Xift feed loop the Work page shares with its article
+├── _includes/               # Page templates
 ├── articles/                # Markdown articles, listing and feed
 ├── assets/                  # Logos, favicons, fonts, and social artwork
 ├── docs/superpowers/        # Approved design and implementation plan (not published)
@@ -56,11 +56,11 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 ├── index.html               # Semantic page content and metadata
 ├── robots.txt               # Points crawlers at the sitemap
 ├── legal.njk                # Legal notice and privacy page (/legal/)
-├── work.njk                 # Work page (/work/): what Netria has built; entries in work.11tydata.json, recorded demos in assets/*-demo.mp4 (Sterope's map, a phone visit to familyclinic.doctor: re-record one when its work's look changes)
+├── work.njk                 # Work page (/work/): the works one at a time down an LED tunnel, then an index of them all; entries in work.11tydata.json, recordings in assets/*-demo.mp4 (re-record one when its work's look changes)
 ├── llms.njk                 # Generates llms.txt, a site summary for AI answer engines
 ├── sitemap.njk              # Generates sitemap.xml
 ├── script.js                # Mobile navigation and copy buttons
-├── work.js                  # Work page: the pinned preview follows hover and focus; Sterope's demo plays on screen only
+├── work.js                  # Work page: the three.js tunnel, its panel, gestures and links; without it the page is the plain list
 ├── count.js                 # Visit counter: Cloudflare Web Analytics, asks first in the EU/EEA
 ├── pixels.js                # Moth pixels that follow the scroll (progressive)
 ├── signal.js                # Live WebGPU oscilloscope traces (progressive)
