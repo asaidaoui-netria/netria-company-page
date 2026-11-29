@@ -9,6 +9,7 @@ const $ = (s) => document.querySelector(s);
 const tunnel = $(".work-tunnel"), canvas = $(".work-tunnel canvas"), panel = $(".work-panel");
 const prevButton = $(".work-prev"), nextButton = $(".work-next"), countText = $(".work-count span");
 const ticks = [...document.querySelectorAll(".work-meter button")];
+const entry = $(".work-entry"), more = $(".work-more"), say = $(".work-say");
 
 // The works, read from All works: the index is the one source of their words and media.
 const works = [...document.querySelectorAll(".work-index > li")].map((li) => ({
@@ -44,11 +45,113 @@ const why = { hidden: false, away: false, lost: false }; // what pauses renderin
 const observers = [], ac = new AbortController(), { signal } = ac;
 let renderer, scene, camera, walls, area = { x: 0, y: 0, w: 1, h: 1 }, W = 1, H = 1, dist = 12;
 let paused = false, stopped = false, raf = 0, dirty = true, last = 0, lastS = view.s, settledOn = null, lossTimer;
+const videos = []; // per work, once its recording has been asked for: { v, t }
+const media = document.createElement("div"); // the videos sit here, 1px and clipped: display: none stops iOS decoding
+let retryPlay = false, fade = 0, reduced = REDUCE.matches;
 
-// Hooks for the panel, the recordings and the links (later tasks fill them).
-function onCurrent(i) {}
-function onSettle(i) {}
-function onPaused(p) {}
+// Errors in listeners and timers hand back the list, as a throw inside a frame does.
+const guard = (f) => (...a) => { try { return f(...a); } catch (e) { stop(e); } };
+
+// ---------------------------------------------------------------- the panel and the recordings
+// A new work in focus: More closes, every recording stops, and the panel's words crossfade to the new work's.
+function onCurrent(i) {
+    setOpen(false);
+    halt(i);
+    clearTimeout(fade);
+    if (REDUCE.matches) return fill(i);
+    entry.classList.add("is-out");
+    fade = setTimeout(guard(() => fill(i)), 140);
+}
+
+// Settled on a work: say so, and play its recording.
+function onSettle(i) {
+    say.textContent = `Work ${i + 1} of ${works.length}: ${works[i].name}`;
+    playFocused();
+}
+
+// The recording pauses and resumes with the tunnel (a hidden tab, the tunnel out of view, a lost context).
+function onPaused(p) {
+    try {
+        if (p) videos.forEach(({ v }) => v.pause());
+        else playFocused();
+    } catch (e) {
+        stop(e);
+    }
+}
+
+// The panel's words and links come from the work's All works entry. If focus was on a link that goes, it moves
+// to the panel.
+function fill(i) {
+    const li = works[i].li, had = entry.contains(document.activeElement);
+    for (const k of ["kind", "name", "line"]) entry.querySelector(".work-" + k).textContent = li.querySelector(".work-" + k).textContent.trim();
+    entry.querySelector(".work-links").replaceWith(li.querySelector(".work-links").cloneNode(true));
+    entry.querySelector(".work-notes")?.remove();
+    const notes = li.querySelector(".work-notes");
+    if (notes) entry.append(notes.cloneNode(true));
+    entry.classList.remove("is-out");
+    fitLine();
+    if (had) panel.focus({ preventScroll: true });
+}
+
+// The closed panel shows as many whole lines of the description as the space it has left holds (none, if a long
+// name takes it all), up to the stylesheet's cap. Open, the description is shown in full.
+function fitLine() {
+    const line = entry.querySelector(".work-line");
+    line.style.removeProperty("-webkit-line-clamp");
+    line.style.removeProperty("display");
+    if (panel.classList.contains("is-open")) return;
+    const n = Math.floor(line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).lineHeight) + 0.02);
+    if (n) line.style.setProperty("-webkit-line-clamp", n);
+    else line.style.display = "none";
+}
+
+function setOpen(open) {
+    panel.classList.toggle("is-open", open);
+    more.textContent = open ? "Less" : "More";
+    more.setAttribute("aria-expanded", String(open));
+    fitLine();
+}
+
+// The settled work's recording plays, unless motion is reduced or the tunnel is paused; it is made the first
+// time it may play. A refused play() (iOS Low Power Mode, some in-app browsers) is tried again on the next tap
+// or swipe.
+function playFocused() {
+    const i = settledOn, w = works[i];
+    if (!w?.video || REDUCE.matches || paused) return;
+    const { v } = (videos[i] ??= recording(i));
+    if (!v.hasAttribute("src")) v.src = w.video;
+    v.play().catch((e) => { if (e.name === "NotAllowedError") retryPlay = true; });
+}
+
+// The screen keeps its picture until the video is playing.
+function recording(i) {
+    const v = document.createElement("video"), t = new THREE.VideoTexture(v);
+    v.muted = true;
+    v.playsInline = true;
+    v.loop = true;
+    v.preload = "auto";
+    v.addEventListener("playing", guard(() => {
+        if (settledOn !== i) return;
+        items[i].mat.uniforms.map.value = t;
+        requestDraw();
+    }), { signal });
+    media.append(v);
+    return { v, t };
+}
+
+// Every recording stops and its screen shows its picture again; those more than one work from i let go of
+// their file.
+function halt(i = view.current) {
+    videos.forEach(({ v, t }, k) => {
+        v.pause();
+        const u = items[k].mat.uniforms;
+        if (u.map.value === t) u.map.value = textures[k];
+        if (Math.abs(k - i) > 1 && v.hasAttribute("src")) {
+            v.removeAttribute("src");
+            v.load();
+        }
+    });
+}
 
 // ---------------------------------------------------------------- covers
 // A work without a recording gets a cover drawn as an LED panel: a motif for its kind, then its kind and name.
@@ -249,15 +352,17 @@ const fitDistance = (w, h, frac) => Math.max((h * H) / (area.h * frac * TAN), (w
 // the sheet in a portrait one. It is in CSS px from the canvas's top-left. The work in focus is centred in it, and
 // the meter and the hint sit against it (--ax, --ay, --aw, --ah).
 function computeArea() {
-    const t = tunnel.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    const t = tunnel.getBoundingClientRect();
     if (!t.width || !t.height) return; // the tunnel is hidden
+    setOpen(false); // the area is measured beside the closed panel, and the description fitted to it
+    const p = panel.getBoundingClientRect();
     W = t.width;
     H = t.height;
     renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: fine)").matches ? 2 : 1.5));
     renderer.setSize(W, H, false);
     walls.material.uniforms.uSize.value = 1.8 * renderer.getPixelRatio();
     // Landscape by the panel's container query, min-aspect-ratio: 11/10 (inclusive).
-    // At least 1px each way, should a tall open sheet cover the whole tunnel.
+    // At least 1px each way, should the sheet cover a tunnel under 210px tall.
     area = W * 10 >= H * 11 ? { x: p.right - t.left, y: 0, w: Math.max(1, t.right - p.right), h: H } : { x: 0, y: 0, w: W, h: Math.max(1, p.top - t.top) };
     camera.aspect = W / H;
     camera.setViewOffset(W, H, W / 2 - area.x - area.w / 2, H / 2 - area.y - area.h / 2, W, H);
@@ -293,6 +398,9 @@ function update(dt, reduce) {
     if (c !== view.current) setCurrent(c);
     if (view.dragging || view.s !== view.target || !Number.isInteger(view.target)) settledOn = null;
     else if (settledOn !== view.target) onSettle((settledOn = view.target));
+    // Motion reduced, or allowed again, while the page is open: the recording stops or plays. A frame notices,
+    // not the change event, which Chrome skips when REDUCE.matches was read since the change (as each frame does).
+    if (reduce !== reduced) (reduced = reduce) ? halt() : playFocused();
 
     // The work in focus is centred; the ones ahead step out to alternating sides and turn a little, and a screen
     // fades out just before the camera would pass through it.
@@ -329,7 +437,7 @@ function frame(now) {
     raf = 0;
     if (paused || stopped) return;
     const reduce = REDUCE.matches;
-    if (dirty || (!reduce && (view.dragging || view.s !== view.target || now - last > 30))) {
+    if (dirty || reduce !== reduced || (!reduce && (view.dragging || view.s !== view.target || now - last > 30))) {
         draw(Math.min(0.05, (now - last) / 1000));
         last = now;
     }
@@ -369,13 +477,21 @@ async function start() {
     renderer.compile(scene, camera);
     if (renderer.info.programs.some((p) => p.diagnostics?.runnable === false)) throw new Error("a shader failed to compile");
 
+    media.className = "work-media";
+    media.setAttribute("aria-hidden", "true");
+    tunnel.append(media);
     computeArea(); // draws the first frame
     if (stopped) return; // it threw
+    // The panel can take its new size a frame after the tunnel's (its sizes are in container units), so it is
+    // watched too; but not while More has it open, since opening More resizes it.
+    const resize = new ResizeObserver((es) => {
+        if (es.some((e) => e.target === tunnel) || !panel.classList.contains("is-open")) computeArea();
+    });
     // Out of view counts the fixed header (77px with its border) as covered: at the foot of the page the
     // tunnel's last row stays under it.
-    const resize = new ResizeObserver(computeArea);
     const sight = new IntersectionObserver((es) => setPaused("away", !es.at(-1).isIntersecting), { rootMargin: "-80px 0px 0px" });
     resize.observe(tunnel);
+    resize.observe(panel);
     sight.observe(tunnel);
     observers.push(resize, sight);
     // A lost context (a phone switching apps) only pauses: three.js asks for it back and re-inits on restore, and
@@ -408,6 +524,15 @@ async function start() {
     prevButton.addEventListener("click", () => goTo(Math.round(view.target) - 1), { signal });
     nextButton.addEventListener("click", () => goTo(Math.round(view.target) + 1), { signal });
     ticks.forEach((b, i) => b.addEventListener("click", () => goTo(i), { signal }));
+    more.addEventListener("click", guard(() => setOpen(!panel.classList.contains("is-open"))), { signal });
+    // A touch grants a play() only on its way up (pointerup), a mouse on its way down.
+    const retry = guard(() => {
+        if (!retryPlay) return;
+        retryPlay = false;
+        playFocused();
+    });
+    tunnel.addEventListener("pointerdown", retry, { signal });
+    tunnel.addEventListener("pointerup", retry, { signal });
 
     loadPictures();
     document.documentElement.classList.remove("work-hash");
@@ -422,7 +547,15 @@ function stop(reason) {
     try {
         cancelAnimationFrame(raf);
         clearTimeout(lossTimer);
+        clearTimeout(fade);
         ac.abort();
+        videos.forEach(({ v, t }) => {
+            v.pause();
+            v.removeAttribute("src");
+            v.load();
+            t.dispose();
+        });
+        media.remove();
         for (const o of observers) o.disconnect();
         for (const t of textures) t?.dispose();
         textures.length = 0; // a poster still loading finds itself gone and does nothing

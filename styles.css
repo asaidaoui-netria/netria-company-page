@@ -2626,7 +2626,8 @@ html.work-live {
 }
 
 .work-live .work h1,
-.work-say {
+.work-say,
+.work-media {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -2747,6 +2748,11 @@ html.work-live {
     transition: opacity 0.14s;
 }
 
+/* The crossfade when the work changes (work.js). */
+.work-entry.is-out {
+    opacity: 0;
+}
+
 .work-entry > * {
     flex-shrink: 0;
 }
@@ -2777,7 +2783,8 @@ html.work-live {
     -webkit-line-clamp: 3;
 }
 
-/* A shorter sheet keeps whole lines of the description (with a one-line name; a longer name clips it). */
+/* A shorter sheet keeps whole lines of the description from first paint; work.js then fits it to the space
+   the work's name and links leave. */
 @container (max-height: 690px) {
     .work-panel .work-line {
         -webkit-line-clamp: 2;

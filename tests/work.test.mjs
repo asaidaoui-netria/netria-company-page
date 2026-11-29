@@ -132,3 +132,10 @@ test("work.js starts guarded, stops into the list, and survives a lost context",
   assert.doesNotMatch(js, /powerPreference/);
   assert.ok(js.includes('Math.min(devicePixelRatio, matchMedia("(pointer: fine)").matches ? 2 : 1.5)'));
 });
+
+test("recordings start in work.js, muted and inline, and never with reduced motion", () => {
+  assert.match(js, /prefers-reduced-motion: reduce[\s\S]*\.play\(\)/);
+  assert.match(js, /muted = true/);
+  assert.match(js, /playsInline = true/);
+  assert.match(js, /aria-disabled/);
+});
