@@ -1,6 +1,6 @@
 ---
 title: "Decision models: a System 1 for software"
-description: Decision models answer typed questions with a confidence score instead of text. What they are, how they work, and what is still unproven.
+description: Decision models answer typed questions with a confidence score instead of text. What they are, how they work and what is still unproven.
 # Share image: edit assets/og-decision-models.svg, then re-export the PNG at 1200x630.
 image: /assets/og-decision-models.png
 imageAlt: "Decision models: a System 1 for software. A decision model scores low, medium and high urgency at once and picks high, at 0.94."
@@ -13,9 +13,9 @@ templateEngineOverride: njk,md
 
 Software usually decides with rules. Rules are fast and predictable, but they break when the input looks different from what their author expected.
 
-Large language models handle messy input, but they answer by writing text, one word at a time. Each call takes seconds, costs money, and returns text a program must parse.
+Large language models handle messy input, but they answer by writing text, one word at a time. Each call takes seconds, costs money and returns text a program must parse.
 
-Decision models sit between the two. They judge messy input quickly and return typed answers with a confidence score. More than a dozen have appeared since mid-September.
+Decision models sit between the two. They judge messy input quickly and return typed answers with a confidence score. More than a dozen have appeared since mid-September 2026.
 
 ## What a decision model is
 
@@ -63,7 +63,7 @@ Software has lacked a System 1. Rules have no judgment. Language models, especia
 
 Decision models aim to be the System 1. TypeSafe's [documentation](https://docs.typesafe.ai/introduction) says each question should be "a gut-check determination: the kind of judgment a highly knowledgeable person could make in a few seconds given the right context." Bigger questions should be split: "Ask each factor as a separate question, then combine the results with logic in your code."
 
-Kahneman also warns that System 1 jumps to conclusions. It judges only what is in front of it, which he calls "what you see is all there is", and it stays confident even with little information. Decision models share this blind spot. TypeSafe admits that "System 1 thinking" has implied error-prone, and says it will explain later why its models can be more reliable.
+Kahneman also warns that System 1 jumps to conclusions. It judges only what is in front of it, which he calls "what you see is all there is", and it stays confident even with little information. Decision models share this blind spot. TypeSafe acknowledges that "System 1 thinking" can sound error-prone, and says it will explain later why its models can be more reliable.
 
 ## How they work
 
@@ -75,19 +75,19 @@ None of this is new on its own. Classifiers and confidence thresholds have exist
 
 ## The models so far
 
-Jev started the category in mid-September. Within three weeks, more than a dozen others followed, from start-ups, cloud platforms and open-source developers. Pick one to see what is known about it, or compare them all.
+Jev started the category in mid-September 2026. Within three weeks, more than a dozen others followed, from start-ups, cloud platforms and open-source developers. Pick one to see what is known about it, or compare them all.
 
 {% modelExplorer decisionModels %}
 
-Each vendor publishes benchmarks it wins, and the results conflict. On the same banking benchmark, Laya reports Jev doing about twice as well as Laya, while Cloudflare reports Clef well ahead of Jev.
+Each vendor publishes benchmarks it wins, and the results conflict. On the same banking benchmark, Laya reports Jev doing about twice as well as its own model, while Cloudflare reports Clef well ahead of Jev.
 
-The first independent comparison is the community-run [Jev Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) on Hugging Face. As of 7 October, it had run 115 models, many of them attempts to reproduce Jev, through 42 benchmarks on a single GPU. Most of its score comes from private tests that no one can train on. Perplexity's decider leads, with Fastino's GLiDE and Jev tied for second. The leaders are large: nearly all of the top fifteen have 26 to 31 billion parameters.
+The first independent comparison is the community-run [Jev Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) on Hugging Face. As of 7 October 2026, it had run 115 models, many of them attempts to reproduce Jev, through 42 benchmarks on a single GPU. Most of its score comes from private tests that no one can train on. Perplexity's decider leads, with Fastino's GLiDE and Jev tied for second. The leaders are large: nearly all of the top fifteen have 26 to 31 billion parameters.
 
 ## Keeping up
 
 This list will age quickly. For the current picture, OpenRouter publishes [live decision model rankings](https://openrouter.ai/rankings/decisions#top-models-by-category) built from real traffic. It shows which models are used most, overall and by category, domain and market share.
 
-Read it as a measure of use, not quality: a model can lead because it came first or costs less. In the week to 7 October, Jev handled the vast majority of requests, while new models were arriving every few days.
+Read it as a measure of use, not quality: a model can lead because it came first or costs less. In the week to 7 October 2026, Jev handled the vast majority of requests, while new models were arriving every few days.
 
 For quality, follow the Jev Decision Index. It adds models as they appear, and its news page tracks new attempts to reproduce Jev.
 
@@ -109,7 +109,9 @@ The Decision Index tests it, and the leaders run a little overconfident. Jev is 
 
 ## What to watch
 
-The category is only weeks old. Treat vendor numbers as claims, and remember that the one independent index is a single project's method, still changing from one edition to the next. Calibration can also drift: confidence tuned on public benchmarks may not hold on real data, though a few hundred labeled examples are enough to find out. And some questions are harder than others. Laya, for one, says questions with many options, and graded scales such as minor, major and critical, are its weakest.
+At the time of writing, the category is only weeks old. Treat vendor numbers as claims, and remember that the one independent index is a single project's method, still changing from one edition to the next.
+
+Calibration can also drift: confidence tuned on public benchmarks may not hold on real data, though a few hundred labelled examples are enough to find out. Some questions are harder than others, too. Laya, for one, says questions with many options and graded scales such as minor, major and critical are its weakest.
 
 People stay in the loop, too. Cloudflare says a human "does not necessarily need to be in the loop", but keeps the option to "defer to a human when needed". The threshold is what decides when.
 

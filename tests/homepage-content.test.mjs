@@ -33,14 +33,14 @@ test("says what Netria builds and how a project runs", () => {
   const eyebrows = [...html.matchAll(/<p class="eyebrow"><span>(\d\d)<\/span>/g)].map((m) => m[1]);
   assert.deepEqual(eyebrows, ["01", "02", "03", "04"]);
 
-  assert.match(authoredText, /Software for ideas and operations in motion\./);
+  assert.match(authoredText, /Custom software for products and daily operations\./);
   assert.match(html, /<\/h1>\s*<p class="hero-summary">[^<]{40,}<\/p>/);
   assert.match(html, /Build a product/);
   assert.match(html, /Improve a system/);
 
   const approach = html.slice(html.indexOf('id="approach"'), html.indexOf('id="contact"'));
   const steps = [...approach.matchAll(/<li>\s*<span>0\d<\/span>\s*<div>\s*<h3>([^<]+)<\/h3>\s*<p>[^<]{30,}<\/p>/g)];
-  assert.deepEqual(steps.map((m) => m[1]), ["Frame the problem", "Prototype the path", "Build and validate", "Release and hand over"]);
+  assert.deepEqual(steps.map((m) => m[1]), ["Frame the problem", "Test the direction", "Build and validate", "Release and hand over"]);
   assert.doesNotMatch(html, /«/, "an owner input was left unfilled");
 });
 

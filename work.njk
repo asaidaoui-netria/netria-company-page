@@ -2,7 +2,7 @@
 layout: base.njk
 permalink: /catalog/
 title: Catalog
-description: "What Netria has built and written: tools you can open, sites in daily use, and articles on building custom software and automating the work around it."
+description: "What Netria has built and written: live tools you can try, client sites in daily use and articles on new tools, experiments and the software behind them."
 ---
 {#- The Catalog: the works (work.11tydata.json) as a three.js tunnel (work.js) with every work below as a
     plain index, which is the whole page without scripts, then the articles. Each work's words come from workText, so
@@ -97,7 +97,7 @@ description: "What Netria has built and written: tools you can open, sites in da
     </section>
     <section id="articles">
         <h2>Articles</h2>
-        <p class="work-intro">Notes from Netria on building custom software and automating the work around it.</p>
+        <p class="work-intro">Articles from Netria on new tools, experiments and the software behind them.</p>
         <ol class="article-list">
             {%- for post in collections.articles %}
             <li>
