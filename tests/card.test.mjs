@@ -29,10 +29,10 @@ test("the vCard is version 3.0 with CRLF lines folded at 75 octets", () => {
 });
 
 test("the page and the vCard name the same person, email and links", () => {
-  assert.match(page, /<h1>Abderrahman <span>Said-Alaoui<\/span><\/h1>\s*<p class="card-role">Founder, Netria<\/p>/);
+  assert.match(page, /<h1>Abderrahman <span>Said-Alaoui<\/span><\/h1>\s*<p class="card-role">Netria<\/p>/);
   assert.match(card, /^FN:Abderrahman Said-Alaoui\r$/m);
   assert.match(card, /^ORG:Netria\r$/m);
-  assert.match(card, /^TITLE:Founder\r$/m);
+  assert.doesNotMatch(card, /^TITLE:/m);
 
   assert.match(read("eleventy.config.js"), /email: "hello@netria\.dev"/);
   assert.match(page, /<li><a href="mailto:\{\{ site\.email \}\}[?"]/);
@@ -74,4 +74,11 @@ test("on the card, the header's Contact button stays dark on green: the current-
   const css = read("styles.css");
   assert.match(css, /\.nav-menu a\[aria-current="page"\]:not\(\.nav-contact\) \{\s*color: var\(--color-text\);/);
   assert.doesNotMatch(css, /\.nav-menu a\[aria-current="page"\] \{/);
+});
+
+test("the card gives no job title: not on the page, in its description or the agents' copy, nor in the vCard", () => {
+  // founder-photo and founder.webp are the shared photo's class and file name, not words on the card.
+  assert.doesNotMatch(page.replace(/founder-photo|founder\.webp/g, ""), /founder/i);
+  assert.doesNotMatch(read("agents/card.njk"), /founder/i);
+  assert.doesNotMatch(card, /founder/i);
 });
