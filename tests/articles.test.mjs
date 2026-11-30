@@ -27,7 +27,7 @@ test("every local file the homepage references is published", () => {
     assert.ok(tracked.has(path) || path.startsWith("articles/") || path.endsWith("/") || path.endsWith(".md"), `${ref} does not match a tracked file's exact name`);
     assert.ok(built(path) || built(join(path, "index.html")), `${ref} is missing from the build`);
   }
-  for (const path of ["signal.js", "assets/fonts/fusion-pixel-12px-monospaced-latin.otf.woff2", "CNAME", "assets/abderrahman-said-alaoui.vcf", "assets/card-qr.svg"]) {
+  for (const path of ["signal.js", "assets/fonts/fusion-pixel-12px-monospaced-latin.otf.woff2", "CNAME", "assets/abderrahman-said-alaoui.vcf", "assets/card-qr.svg", "card.js"]) {
     assert.ok(built(path), path);
   }
 });

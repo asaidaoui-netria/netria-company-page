@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { STATIC } from "../eleventy.config.js";
+import { STATIC, VERSIONED } from "../eleventy.config.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -49,4 +49,11 @@ test("Save contact links the published vCard without a download attribute", () =
   const save = page.match(/<a [^>]*href="\/assets\/abderrahman-said-alaoui\.vcf"[^>]*>/)?.[0];
   assert.ok(save, "no Save contact link");
   assert.doesNotMatch(save, /\bdownload\b/);
+});
+
+test("the page has a Share button and no static QR", () => {
+  assert.match(page, /<button class="card-share" type="button" aria-label="Share this card as a QR code">/);
+  assert.doesNotMatch(page, /card-qr\.svg/, "the Share button shows the QR; assets/card-qr.svg is the print file");
+  assert.match(page, /<script type="module" src="\/card\.js"><\/script>/);
+  assert.ok(STATIC.includes("card.js") && VERSIONED.includes("card.js"));
 });

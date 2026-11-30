@@ -16,8 +16,12 @@ description: Every way to reach Abderrahman Said-Alaoui, founder of Netria, with
     </header>
     <p class="article-lede">Netria builds web apps, internal tools and automations for teams whose work has outgrown spreadsheets and off-the-shelf software.</p>
 
-    {#- No download attribute: without it, iPhone Safari opens the card in Contacts instead of saving a file. -#}
-    <a class="button button-primary card-save" href="/assets/abderrahman-said-alaoui.vcf">Save contact <span aria-hidden="true">↓</span></a>
+    <div class="card-actions">
+        {#- No download attribute: without it, iPhone Safari opens the card in Contacts instead of saving a file. -#}
+        <a class="button button-primary card-save" href="/assets/abderrahman-said-alaoui.vcf">Save contact <span aria-hidden="true">↓</span></a>
+        {#- card.js turns the card into its QR code, to scan from another phone. Hidden without JavaScript. -#}
+        <button class="card-share" type="button" aria-label="Share this card as a QR code"><svg viewBox="0 0 13 13" width="26" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0h5v5h-5zM1 1v3h3v-3zM2 2h1v1h-1zM8 0h5v5h-5zM9 1v3h3v-3zM10 2h1v1h-1zM0 8h5v5h-5zM1 9v3h3v-3zM2 10h1v1h-1zM6 1h1v1h-1zM6 3h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 7h1v1h-1zM6 8h1v1h-1zM9 9h1v1h-1zM11 10h1v1h-1zM8 11h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM6 11h1v1h-1z"/></svg></button>
+    </div>
 
     <ul class="card-links">
         <li><a href="mailto:{{ site.email }}?subject=Project%20conversation">Email <span>{{ site.email }}</span></a></li>
@@ -25,9 +29,5 @@ description: Every way to reach Abderrahman Said-Alaoui, founder of Netria, with
         <li><a href="https://x.com/abdou__dev">X <span>@abdou__dev</span></a></li>
         <li><a href="/">Website <span>netria.dev</span></a></li>
     </ul>
-
-    <figure class="card-qr">
-        <img src="/assets/card-qr.svg" alt="QR code for www.netria.dev/card/" width="148" height="148">
-        <figcaption>Scan to open this card on another phone.</figcaption>
-    </figure>
 </article>
+<script type="module" src="/card.js"></script>

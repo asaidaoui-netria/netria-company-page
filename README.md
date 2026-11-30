@@ -29,7 +29,7 @@ The **Quiet Signal** identity combines:
 
 Visitors contact Netria directly at [hello@netria.dev](mailto:hello@netria.dev). Every homepage email link opens with three short prompts (what, when, budget), and a Copy address button helps visitors whose browser opens no mail app. Every article ends with the same enquiry box, whose email subject names the article, so enquiries show which post brought them in.
 
-The contact card at `/card/` lists every way to reach the founder, with a **Save contact** button for the vCard (`assets/abderrahman-said-alaoui.vcf`, vCard 3.0 with CRLF lines) and the page's QR code (`assets/card-qr.svg`). Printed QR codes and NFC tags hold `https://www.netria.dev/card/`, so the card's details can change freely but the address must never move. Change a link on the page and in the vCard together: the tests check they agree.
+The contact card at `/card/` lists every way to reach the founder, with a **Save contact** button for the vCard (`assets/abderrahman-said-alaoui.vcf`, vCard 3.0 with CRLF lines) and a **Share** button: the card breaks into LED pixels that fly into a full-screen QR code of its address, with the moth in the middle, for another phone to scan (`card.js`; a 2D fade without WebGL2 or with reduced motion). The QR data in `card.js` and the print file `assets/card-qr.svg` are pinned by hash in the tests: scan any new code before updating its hash. Printed QR codes and NFC tags hold `https://www.netria.dev/card/`, so the card's details can change freely but the address must never move. Change a link on the page and in the vCard together: the tests check they agree.
 
 ## Writing Articles
 
@@ -57,13 +57,14 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 ├── eleventy.config.js       # What gets built and published
 ├── index.html               # Semantic page content and metadata
 ├── robots.txt               # Points crawlers at the sitemap
-├── card.njk                 # Contact card (/card/), where the QR code (assets/card-qr.svg) and NFC tags lead; its vCard is assets/abderrahman-said-alaoui.vcf
+├── card.njk                 # Contact card (/card/), where printed QR codes (assets/card-qr.svg) and NFC tags lead; its vCard is assets/abderrahman-said-alaoui.vcf
 ├── legal.njk                # Legal notice and privacy page (/legal/)
 ├── work.njk                 # Catalog page (/catalog/): the works one at a time down an LED tunnel, then an index of them all, then the articles; entries in work.11tydata.json, recordings in assets/*-demo.mp4 (re-record one when its work's look changes)
 ├── moved.njk                # /work/ and /articles/, now forwarding to the Catalog (a link to /work/#xift keeps its work)
 ├── llms.njk                 # Generates llms.txt, a site summary for AI answer engines
 ├── sitemap.njk              # Generates sitemap.xml
 ├── script.js                # Mobile navigation and copy buttons
+├── card.js                  # Contact card's Share button: the card's pixels fly into its QR code (WebGL2, 2D fallback)
 ├── work.js                  # Catalog page: the three.js tunnel, its panel, gestures and links; without it the page is the plain list
 ├── count.js                 # Visit counter: Cloudflare Web Analytics, asks first in the EU/EEA
 ├── pixels.js                # Moth pixels that follow the scroll (progressive)
