@@ -33,7 +33,7 @@ test("every local file the homepage references is published", () => {
 });
 
 test("built pages reference stylesheets and scripts by content version", async () => {
-  for (const page of ["index.html", "catalog/index.html", "legal/index.html"]) {
+  for (const page of ["index.html", "catalog/index.html", "legal/index.html", "card/index.html"]) {
     const html = readFileSync(join(out, page), "utf8");
     for (const file of VERSIONED) {
       const refs = [...html.matchAll(new RegExp(`(?:src|href)="/?${file.replace(".", "\\.")}([^"]*)"`, "g"))];

@@ -85,7 +85,9 @@ export function qrLeds(width, height, moth = [], grid = 24) {
 }
 
 // Card pixels to QR LEDs, both read top to bottom, so the card's top lands in the QR's top; the shorter list repeats.
+// With no card pixels (nothing of the card on screen), the LEDs start where they end.
 export function pair(src, dst, random = Math.random) {
+    if (!src.length) src = dst;
     const byRow = (a, b) => a[1] - b[1] || a[0] - b[0];
     src = [...src].sort(byRow);
     dst = [...dst].sort(byRow);
@@ -158,7 +160,8 @@ function sampleCard(root, pitch = 2) {
             if (side === "Left") ctx.fillRect(r.left, r.top, bw, r.height);
             if (side === "Right") ctx.fillRect(r.right - bw, r.top, bw, r.height);
         }
-        if (el instanceof HTMLImageElement) ctx.drawImage(el, r.left, r.top, r.width, r.height);
+        // A photo that failed to load can't be drawn (drawImage throws): leave it out.
+        if (el instanceof HTMLImageElement && el.complete && el.naturalWidth) ctx.drawImage(el, r.left, r.top, r.width, r.height);
         if (el.tagName === "path") {
             const svg = el.ownerSVGElement, box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
             ctx.save();
@@ -312,6 +315,7 @@ function controls(share, card) {
     el.setAttribute("aria-label", "QR code for www.netria.dev/card/. Tap or press Escape to go back.");
     for (const type of ["wheel", "touchmove"]) el.addEventListener(type, (e) => e.preventDefault(), { passive: false });
     let moth = null, fly, view = null, g = 0, goal = 0, last = null, raf = 0, busy = false, timer = 0, resized = 0;
+    let sx = 0, sy = 0; // the page's scroll when the QR opened; the card must come back where it was
 
     // Everything but the stage leaves the keyboard and screen readers while it shows.
     const inert = (on) => { for (const child of document.body.children) if (child !== el) child.inert = on; };
@@ -381,6 +385,8 @@ function controls(share, card) {
                     layout();
                 });
             }
+            sx = scrollX;
+            sy = scrollY;
             view = (!reduced.matches && fly) || flat();
             if (view !== fly) el.classList.add("qr-flat", "qr-faded");
             el.replaceChildren(view.canvas);
@@ -394,12 +400,17 @@ function controls(share, card) {
             el.focus();
             el.getBoundingClientRect(); // the fade starts from the faded state
             turn(1);
+        } catch (error) {
+            finish(); // never leave a stage behind that eats taps
+            throw error;
         } finally {
             busy = false;
         }
     });
     el.addEventListener("click", () => turn(goal ? 0 : 1));
     addEventListener("keydown", (e) => e.key === "Escape" && el.isConnected && goal && turn(0));
+    // The stage blocks wheel and touch; keys and a desktop scrollbar can still scroll the page under it, so hold it.
+    addEventListener("scroll", () => el.isConnected && scrollTo({ left: sx, top: sy, behavior: "instant" }));
     // A rotated or resized screen: the card is laid out again, so sample it again and re-centre the QR.
     addEventListener("resize", () => {
         if (!el.isConnected || busy || resized) return;

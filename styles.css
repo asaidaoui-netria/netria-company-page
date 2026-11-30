@@ -1191,6 +1191,11 @@ html.qr-on .card {
     visibility: hidden;
 }
 
+/* The visit-count ask (count.js) sits above the stage, where it would hide part of the code: it waits. */
+body:has(> .qr-stage) .count-ask {
+    visibility: hidden;
+}
+
 /* Above the fixed header (1000), under the scanlines (1500). */
 .qr-stage {
     position: fixed;

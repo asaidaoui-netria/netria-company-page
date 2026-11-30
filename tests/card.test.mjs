@@ -57,3 +57,10 @@ test("the page has a Share button and no static QR", () => {
   assert.match(page, /<script type="module" src="\/card\.js"><\/script>/);
   assert.ok(STATIC.includes("card.js") && VERSIONED.includes("card.js"));
 });
+
+test("nothing fixed on the page covers the QR: the visit-count ask hides while the stage shows", () => {
+  const css = read("styles.css");
+  // The ask (count.js) sits above the stage (z-index 1400 against 1200); over a small or landscape screen it hides a
+  // finder pattern and the code stops scanning.
+  assert.match(css, /body:has\(> \.qr-stage\) \.count-ask \{\s*visibility: hidden;\s*\}/);
+});

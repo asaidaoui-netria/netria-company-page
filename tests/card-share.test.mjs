@@ -70,3 +70,10 @@ test("pair: the longer list sets the count and the shorter repeats in reading or
     assert.equal(p.bend, 0);
   }
 });
+
+test("pair: with no card pixels the LEDs start where they end, so nothing breaks", () => {
+  const dst = [[1, 1, 1, 0, 0, 0], [2, 2, 1, 0, 0, 0]];
+  const pairs = pair([], dst, () => 0.5);
+  assert.equal(pairs.length, 2);
+  for (const p of pairs) assert.deepEqual(p.from, p.to);
+});
