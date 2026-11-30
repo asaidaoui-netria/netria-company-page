@@ -472,6 +472,164 @@ function setPaused(key, value) {
     requestDraw();
 }
 
+// ---------------------------------------------------------------- gestures
+// While the page is at the top, the tunnel (canvas and panel alike) takes the wheel and vertical swipes; once the
+// page has scrolled, they scroll it. The page also gets a gesture that goes on from the last work, a pinch (a
+// wheel with ctrlKey, or two fingers), and the open More text while it has more to show. A gesture's owner is
+// decided on its first event and keeps it to the end, so the tail of a flick never changes hands.
+const hint = $(".work-hint"), meter = $(".work-meter");
+const pinned = () => scrollY < 1;
+const atLast = () => Math.round(view.target) >= works.length - 1;
+const onMore = (el) => el.closest(".work-panel.is-open .work-entry") && panel.scrollHeight > panel.clientHeight;
+let wheelMine = false, lastWheelAt = -Infinity, lastScrollAt = -Infinity, snap = 0;
+let swipeMine = false, pull = null, down = null; // the touch swipe's owner, the drag, the press on the canvas
+
+// Inputs move the tunnel through here, or drag it: the first move takes the hint away.
+function fly(i, o) {
+    hint.hidden = true;
+    goTo(i, o);
+}
+
+// The screen under a point (client px), or -1; one still faint in the fog doesn't count.
+function pick(clientX, clientY) {
+    const r = canvas.getBoundingClientRect(), ray = new THREE.Raycaster();
+    ray.setFromCamera({ x: ((clientX - r.left) / r.width) * 2 - 1, y: 1 - ((clientY - r.top) / r.height) * 2 }, camera);
+    const hit = ray.intersectObjects(items.map((it) => it.mesh), false).find((h) => h.object.material.uniforms.uAlpha.value > 0.3);
+    return hit ? items.findIndex((it) => it.mesh === hit.object) : -1;
+}
+
+// A wheel gesture is a run of events under 180ms apart. The page's own scrolling counts as part of one, so a
+// scroll that brings the page back to the top keeps its tail. The tunnel moves target by deltaY / 280 and
+// settles on the nearest work after 150ms of quiet; with reduced motion a gesture jumps one work.
+function onWheel(e) {
+    if (e.ctrlKey) return;
+    const fresh = e.timeStamp - Math.max(lastWheelAt, lastScrollAt) >= 180;
+    lastWheelAt = e.timeStamp;
+    if (fresh) wheelMine = e.cancelable && pinned() && !onMore(e.target) && !(e.deltaY > 0 && atLast());
+    if (!wheelMine) return;
+    e.preventDefault();
+    if (REDUCE.matches) {
+        if (fresh) fly(Math.round(view.target) + Math.sign(e.deltaY), { jump: true });
+        return;
+    }
+    hint.hidden = true;
+    view.target = clamp(view.target + (e.deltaY * (e.deltaMode ? 30 : 1)) / 280, -0.3, works.length - 0.7);
+    requestDraw();
+    clearTimeout(snap);
+    snap = setTimeout(guard(() => goTo(Math.round(view.target))), 150);
+}
+
+// A drag, by one finger or the mouse, once it has gone 6px: the camera follows it (half the scene area's height
+// per work), then flings on with the speed it had in its last 80ms, up to 3 works. With reduced motion it jumps
+// one work instead.
+function dragFrom(y, t) {
+    pull = { y, t, v: 0, moved: 0, jumped: false };
+}
+
+function dragTo(y, t) {
+    const dy = y - pull.y;
+    pull.v = pull.v * 0.7 + (dy / Math.max(1, t - pull.t)) * 1000 * 0.3;
+    [pull.y, pull.t] = [y, t];
+    if ((pull.moved += Math.abs(dy)) <= 6) return;
+    hint.hidden = true;
+    if (REDUCE.matches) {
+        if (!pull.jumped) fly(Math.round(view.target) - Math.sign(dy), { jump: true });
+        pull.jumped = true;
+        return;
+    }
+    view.dragging = true;
+    view.s = view.target = clamp(view.s - dy / (area.h * 0.5), -0.4, works.length - 0.6);
+    requestDraw();
+}
+
+function dragEnd(t) {
+    if (view.dragging) goTo(Math.round(view.s - clamp(((t - pull.t > 80 ? 0 : pull.v) / (area.h * 0.5)) * 0.22, -3, 3)));
+    view.dragging = false;
+    pull = null;
+}
+
+// A touch swipe is decided on its first move, and its drag runs here, on touch events: pointer events come before
+// the touchmove that decides, and get pointercancel once the page takes a pan. A second finger, or a touch on the
+// meter, is never the tunnel's.
+function onTouchStart(e) {
+    const one = e.touches.length === 1 && !e.target.closest(".work-meter");
+    if (!one && swipeMine) dragEnd(e.timeStamp);
+    swipeMine = one ? undefined : false;
+    if (!one) return;
+    dragFrom(e.touches[0].clientY, e.timeStamp);
+    // A touch's events stay with the element it started on. When fill() takes that out of the page mid-swipe (the
+    // panel's links), they stop reaching the tunnel, so the element gets listeners of its own that take over then.
+    e.target.addEventListener("touchmove", strayMove, { signal, passive: false });
+    e.target.addEventListener("touchend", strayEnd, { signal });
+    e.target.addEventListener("touchcancel", strayEnd, { signal });
+}
+
+function onTouchMove(e) {
+    if (swipeMine === false || !pull) return;
+    const y = e.touches[0].clientY;
+    swipeMine ??= e.cancelable && pinned() && !onMore(e.target) && !(y < pull.y && atLast());
+    if (!swipeMine) return;
+    e.preventDefault();
+    dragTo(y, e.timeStamp);
+}
+
+function onTouchEnd(e) {
+    if (!e.touches.length) dragEnd(e.timeStamp);
+}
+
+const strayMove = guard((e) => e.currentTarget.isConnected || onTouchMove(e));
+const strayEnd = guard((e) => e.currentTarget.isConnected || onTouchEnd(e));
+
+// A press on the canvas (the panel, over it, keeps its own): a tap, under 6px and 500ms, flies to the screen under
+// it, or opens the one in focus in this tab; with the phone menu open it only closes the menu (script.js). The
+// mouse drags the tunnel here.
+function onPress(e) {
+    if (e.button) return;
+    down = { x: e.clientX, y: e.clientY, t: e.timeStamp, menu: document.body.classList.contains("menu-open") };
+    if (e.pointerType !== "mouse") return;
+    canvas.setPointerCapture(e.pointerId);
+    dragFrom(e.clientY, e.timeStamp);
+}
+
+function onRelease(e) {
+    const tap = e.type === "pointerup" && down && !down.menu && !view.dragging && e.timeStamp - down.t < 500 &&
+        Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6;
+    down = null;
+    if (e.pointerType === "mouse") dragEnd(e.timeStamp);
+    if (!tap) return;
+    const i = pick(e.clientX, e.clientY);
+    if (i === view.current) location.assign(works[i].li.querySelector(".work-links a").href);
+    else if (i >= 0) fly(i);
+}
+
+// The meter flies to the tick under the pointer: on a press and, unless motion is reduced, as it slides along.
+function scrub(e) {
+    const r = meter.getBoundingClientRect();
+    fly(clamp(Math.floor(((e.clientY - r.top) / r.height) * works.length), 0, works.length - 1));
+}
+
+function gestures() {
+    const on = (el, type, f, passive) => el.addEventListener(type, guard(f), { signal, passive });
+    on(window, "scroll", (e) => {
+        lastScrollAt = e.timeStamp;
+        wheelMine = false;
+    }, true);
+    on(tunnel, "wheel", onWheel, false);
+    on(tunnel, "touchstart", onTouchStart, true);
+    on(tunnel, "touchmove", onTouchMove, false);
+    on(tunnel, "touchend", onTouchEnd);
+    on(tunnel, "touchcancel", onTouchEnd);
+    on(canvas, "pointerdown", onPress);
+    on(canvas, "pointermove", (e) => e.pointerType === "mouse" && pull && canvas.hasPointerCapture(e.pointerId) && dragTo(e.clientY, e.timeStamp));
+    on(canvas, "pointerup", onRelease);
+    on(canvas, "pointercancel", onRelease);
+    on(meter, "pointerdown", (e) => {
+        meter.setPointerCapture(e.pointerId);
+        scrub(e);
+    });
+    on(meter, "pointermove", (e) => meter.hasPointerCapture(e.pointerId) && !REDUCE.matches && scrub(e));
+}
+
 // ---------------------------------------------------------------- start and stop
 async function start() {
     await document.fonts.load('48px "Fusion Pixel"').catch(() => {}); // for the covers; without it they use the fallback
@@ -529,9 +687,10 @@ async function start() {
         if (e.pointerType === "mouse") [sway.tx, sway.ty] = [(e.offsetX / W) * 2 - 1, 1 - (e.offsetY / H) * 2];
     }, { signal });
     canvas.addEventListener("pointerleave", () => (sway.tx = sway.ty = 0), { signal });
-    prevButton.addEventListener("click", () => goTo(Math.round(view.target) - 1), { signal });
-    nextButton.addEventListener("click", () => goTo(Math.round(view.target) + 1), { signal });
-    ticks.forEach((b, i) => b.addEventListener("click", () => goTo(i), { signal }));
+    prevButton.addEventListener("click", () => fly(Math.round(view.target) - 1), { signal });
+    nextButton.addEventListener("click", () => fly(Math.round(view.target) + 1), { signal });
+    ticks.forEach((b, i) => b.addEventListener("click", () => fly(i), { signal }));
+    gestures();
     more.addEventListener("click", guard(() => setOpen(!panel.classList.contains("is-open"))), { signal });
     // A touch grants a play() only on its way up (pointerup), a mouse on its way down.
     const retry = guard(() => {
@@ -558,6 +717,7 @@ function stop(reason) {
         cancelAnimationFrame(raf);
         clearTimeout(lossTimer);
         clearTimeout(fade);
+        clearTimeout(snap);
         ac.abort();
         videos.forEach(({ v, t }) => {
             v.pause();

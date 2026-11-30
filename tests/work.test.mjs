@@ -139,3 +139,7 @@ test("recordings start in work.js, muted and inline, and never with reduced moti
   assert.match(js, /playsInline = true/);
   assert.match(js, /aria-disabled/);
 });
+
+test("the tunnel leaves page pans and pinch zoom to the browser", () => {
+  assert.match(workCss, /\.work-live \.work-tunnel \{[^}]*touch-action: pan-y pinch-zoom;/);
+});
