@@ -64,3 +64,8 @@ test("nothing fixed on the page covers the QR: the visit-count ask hides while t
   // finder pattern and the code stops scanning.
   assert.match(css, /body:has\(> \.qr-stage\) \.count-ask \{\s*visibility: hidden;\s*\}/);
 });
+
+test("the header and footer fade whenever the QR stage shows, on the 2D fallback too", () => {
+  // The fallback stage stops above iPhone Safari's floating toolbar; a footer that didn't fade showed beneath it.
+  assert.match(read("styles.css"), /body:has\(> \.qr-stage\) \.site-header,\s*body:has\(> \.qr-stage\) \.footer \{\s*opacity: 0;/);
+});

@@ -67,8 +67,9 @@ The owner shares their contact in person by holding up their phone. The contact 
   - The QR's LEDs are drawn once on a 2D canvas and fade in over 200 ms, and back out the same way.
   - If the context is lost mid-flight, it jumps to whichever end it was heading for.
 - **Page behaviour while the QR shows.**
-  - The card is hidden and the header and footer fade (200 ms).
-  - The QR layer blocks scrolling.
+  - The card is hidden and the header and footer fade (200 ms), on the 2D fallback too, so nothing peeks under iPhone Safari's toolbar.
+  - The visit-count ask waits until the QR closes.
+  - The QR layer blocks scrolling, and the page keeps its scroll position.
   - It is a `role="dialog"` with `aria-modal`, labelled with the address and how to go back.
   - Focus moves to it, then returns to the Share button.
 - **Without JS:** the Share button is hidden, and the card works as it does today.
