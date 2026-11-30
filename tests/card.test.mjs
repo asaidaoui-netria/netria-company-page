@@ -69,3 +69,9 @@ test("the header and footer fade whenever the QR stage shows, on the 2D fallback
   // The fallback stage stops above iPhone Safari's floating toolbar; a footer that didn't fade showed beneath it.
   assert.match(read("styles.css"), /body:has\(> \.qr-stage\) \.site-header,\s*body:has\(> \.qr-stage\) \.footer \{\s*opacity: 0;/);
 });
+
+test("on the card, the header's Contact button stays dark on green: the current-page colour skips it", () => {
+  const css = read("styles.css");
+  assert.match(css, /\.nav-menu a\[aria-current="page"\]:not\(\.nav-contact\) \{\s*color: var\(--color-text\);/);
+  assert.doesNotMatch(css, /\.nav-menu a\[aria-current="page"\] \{/);
+});

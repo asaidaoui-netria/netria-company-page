@@ -97,8 +97,8 @@
 
             <div class="nav-menu" id="navMenu">
                 <a href="/catalog/"{% if page.url == '/catalog/' or page.url.startsWith('/articles/') %} aria-current="page"{% endif %}>Catalog</a>
-                <a class="nav-email" href="mailto:{{ site.email }}?subject=Project%20conversation">
-                    Email Netria
+                <a class="nav-contact" href="/card/"{% if page.url == '/card/' %} aria-current="page"{% endif %}>
+                    Contact
                 </a>
             </div>
         </nav>

@@ -230,7 +230,7 @@ a {
     color: var(--color-text);
 }
 
-.nav-menu .nav-email {
+.nav-menu .nav-contact {
     padding: 0.7rem 0.95rem;
     color: var(--color-bg);
     background: var(--color-signal);
@@ -239,13 +239,13 @@ a {
     transition: transform 120ms steps(2, end), box-shadow 120ms steps(2, end);
 }
 
-.nav-menu .nav-email:hover {
+.nav-menu .nav-contact:hover {
     color: var(--color-bg);
     transform: translate(1px, 1px);
     box-shadow: 2px 2px 0 0 var(--color-signal-dark);
 }
 
-.nav-menu .nav-email:active {
+.nav-menu .nav-contact:active {
     transform: translate(3px, 3px);
     box-shadow: 0 0 0 0 var(--color-signal-dark);
 }
@@ -902,7 +902,7 @@ h1 em {
         font-size: 0.9rem;
     }
 
-    .nav-menu .nav-email {
+    .nav-menu .nav-contact {
         margin-top: 0.75rem;
         text-align: center;
     }
@@ -2569,7 +2569,8 @@ body:has(> .qr-stage) .count-ask {
     color: var(--color-signal);
 }
 
-.nav-menu a[aria-current="page"] {
+/* The Contact button keeps its own dark text on green, even on /card/. */
+.nav-menu a[aria-current="page"]:not(.nav-contact) {
     color: var(--color-text);
 }
 

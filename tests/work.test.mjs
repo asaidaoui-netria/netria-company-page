@@ -76,17 +76,20 @@ test("All works lands below the fixed header, and the footer follows it", () => 
   assert.ok(!existsSync(join(root, "_includes/xift-hook.html")));
 });
 
-test("the Catalog is the header's one page link, also in every footer, the sitemap and llms.txt", () => {
-  for (const path of ["index.html", "legal/index.html", "articles/decision-models/index.html", "catalog/index.html"]) {
+test("the header links the Catalog and Contact (the card), and the Catalog is also in every footer, the sitemap and llms.txt", () => {
+  for (const path of ["index.html", "legal/index.html", "articles/decision-models/index.html", "catalog/index.html", "card/index.html"]) {
     const html = built(path);
     const header = html.slice(html.indexOf('id="navMenu"'), html.indexOf("</nav>"));
     const footer = html.slice(html.indexOf('<nav class="footer-nav"'));
-    assert.deepEqual([...header.matchAll(/<a\b[^>]*>\s*([^<]*?)\s*<\/a>/g)].map((m) => m[1]), ["Catalog", "Email Netria"], `${path} header`);
+    assert.deepEqual([...header.matchAll(/<a\b[^>]*>\s*([^<]*?)\s*<\/a>/g)].map((m) => m[1]), ["Catalog", "Contact"], `${path} header`);
     assert.match(header, /href="\/catalog\/"/, `${path} header`);
+    assert.match(header, /<a class="nav-contact" href="\/card\/"/, `${path} header`);
+    assert.doesNotMatch(header, /mailto:/, `${path} header`);
     for (const href of ["#approach", "#founder", "/catalog/"]) assert.match(footer, new RegExp(`href="(/)?${href}"`), `${path} footer: ${href}`);
     assert.doesNotMatch(footer, /href="\/(work|articles)\/"/, `${path} footer`);
   }
   assert.match(page.slice(page.indexOf('id="navMenu"')), /<a href="\/catalog\/" aria-current="page">Catalog<\/a>/);
+  assert.match(built("card/index.html"), /<a class="nav-contact" href="\/card\/" aria-current="page">/, "the card marks Contact as the current page");
   assert.match(built("articles/decision-models/index.html"), /<a href="\/catalog\/" aria-current="page">Catalog<\/a>/, "an article is in the Catalog");
   assert.match(built("articles/decision-models/index.html"), /<a href="\/catalog\/#articles">Articles<\/a>/, "an article's way back");
   assert.ok(built("sitemap.xml").includes("<loc>https://www.netria.dev/catalog/</loc>"));

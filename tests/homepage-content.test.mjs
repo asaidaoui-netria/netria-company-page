@@ -111,7 +111,7 @@ test("the page is one scrolling document with a page footer", () => {
 
 test("every email action opens a short brief, and the address can be copied", () => {
   const mailtos = [...html.matchAll(/href="(mailto:[^"]+)"/g)].map((m) => m[1]);
-  assert.equal(mailtos.length, 4);
+  assert.equal(mailtos.length, 3);
   for (const href of mailtos) {
     // %20 and %0D%0A, never "+": some mail apps show a literal plus.
     assert.doesNotMatch(href, /\+/);
@@ -161,9 +161,9 @@ test("the principles section is gone, and its old links land on the process", ()
   assert.match(html, /<ol class="approach-list" id="principles">/);
 });
 
-test("the header links the Catalog and email only; the process and the founder are in the footer", () => {
+test("the header links the Catalog and Contact only; the process and the founder are in the footer", () => {
   const nav = html.slice(html.indexOf('id="navMenu"'), html.indexOf("</nav>"));
-  assert.match(nav, /id="navMenu">\s*<a href="\/catalog\/">Catalog<\/a>\s*<a class="nav-email"/);
+  assert.match(nav, /id="navMenu">\s*<a href="\/catalog\/">Catalog<\/a>\s*<a class="nav-contact" href="\/card\/">\s*Contact\s*<\/a>/);
   assert.doesNotMatch(nav, /#approach|#founder|How we work|About/);
 });
 
