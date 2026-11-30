@@ -998,14 +998,12 @@ h1 em {
 }
 
 /* Articles: pages built by Eleventy */
-.articles,
 .article {
     width: min(calc(100% - 2rem), 46rem);
     margin: 0 auto;
     padding: calc(var(--header-height) + clamp(3rem, 8vw, 6rem)) 0 clamp(3rem, 8vw, 5rem);
 }
 
-.articles h1,
 .article h1 {
     max-width: none;
     margin-bottom: 1rem;
@@ -1151,8 +1149,7 @@ h1 em {
     line-height: 1.3;
 }
 
-.article-body a,
-.article-empty a {
+.article-body a {
     color: var(--color-signal);
     text-underline-offset: 0.2em;
 }
@@ -2382,7 +2379,7 @@ h1 em {
 }
 
 .article-list {
-    margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+    margin: 2rem 0 0;
     padding: 0;
     border-top: 1px solid var(--color-border);
     list-style: none;
@@ -2402,7 +2399,7 @@ h1 em {
     font-size: 0.78rem;
 }
 
-.article-list h2 {
+.article-list h3 {
     margin: 0.5rem 0;
     font-size: clamp(1.3rem, 3vw, 1.7rem);
     line-height: 1.2;
@@ -2410,18 +2407,14 @@ h1 em {
 }
 
 .article-list p {
+    max-width: 46rem;
     margin: 0;
     color: var(--color-muted);
 }
 
-.article-list a:hover h2,
-.article-list a:focus-visible h2 {
+.article-list a:hover h3,
+.article-list a:focus-visible h3 {
     color: var(--color-signal);
-}
-
-.article-empty {
-    margin-top: 2.5rem;
-    color: var(--color-muted);
 }
 
 .nav-menu a[aria-current="page"] {
@@ -2477,14 +2470,15 @@ main + .footer {
     }
 }
 
-/* Work page (/work/): an LED tunnel of the works (work.js), then All works, a plain index of them all.
-   Without scripts the index is the page. */
+/* Catalog page (/catalog/): an LED tunnel of the works (work.js), then All works, a plain index of them all,
+   then Articles. Without scripts the index is the page's top. */
 .work {
     padding: calc(var(--header-height) + clamp(3rem, 8vw, 6rem)) 0 clamp(3rem, 8vw, 5rem);
 }
 
 .work h1,
-#all-work {
+#all-work,
+#articles {
     width: min(calc(100% - 2rem), 76rem);
     margin-inline: auto;
 }
@@ -2497,8 +2491,13 @@ main + .footer {
 }
 
 #all-work,
+#articles,
 .work-index > li {
     scroll-margin-top: var(--header-height);
+}
+
+#articles {
+    margin-top: clamp(3rem, 8vw, 5rem);
 }
 
 .work-intro {
@@ -2678,7 +2677,7 @@ main + .footer {
     inset: auto 0 0;
     height: clamp(210px, 36cqh, 270px);
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto auto 1fr;
     grid-template-rows: auto minmax(0, auto) auto;
     align-content: start;
     gap: 0.5rem 1.5rem;
@@ -2982,4 +2981,4 @@ main + .footer {
     }
 }
 
-/* End of the Work page */
+/* End of the Catalog page */

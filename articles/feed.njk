@@ -7,7 +7,7 @@ eleventyExcludeFromCollections: true
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title>{{ site.name }} articles</title>
     <link href="{{ site.url }}/articles/feed.xml" rel="self"/>
-    <link href="{{ site.url }}/articles/"/>
+    <link href="{{ site.url }}/catalog/#articles"/>
     <id>{{ site.url }}/articles/</id>
     <updated>{{ (collections.articles[0].date if collections.articles.length else page.date) | isoDate }}</updated>
     <author><name>{{ site.name }}</name></author>

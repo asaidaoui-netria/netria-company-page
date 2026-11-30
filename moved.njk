@@ -1,0 +1,27 @@
+---
+# The old Work and Articles pages, both now on the Catalog: links to them (and to /work/#xift) still land there.
+pagination:
+    data: moves
+    size: 1
+    alias: move
+moves:
+    - { from: /work/, name: Work, hash: "" }
+    - { from: /articles/, name: Articles, hash: "#articles" }
+permalink: "{{ move.from }}"
+eleventyExcludeFromCollections: true
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>location.replace("/catalog/" + location.search + (location.hash || "{{ move.hash }}"));</script>
+    <meta http-equiv="refresh" content="0; url=/catalog/{{ move.hash }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Catalog — {{ site.name }}</title>
+    <link rel="canonical" href="{{ site.url }}/catalog/">
+</head>
+<body>
+    <p>{{ move.name }} is now part of the <a href="/catalog/{{ move.hash }}">Catalog</a>.</p>
+</body>
+</html>

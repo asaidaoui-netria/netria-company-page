@@ -34,10 +34,10 @@ Visitors contact Netria directly at [hello@netria.dev](mailto:hello@netria.dev).
 Articles are Markdown files in `articles/`, published at `/articles/<slug>/`:
 
 1. Copy `articles/2026-10-06-article-template.md` to `articles/YYYY-MM-DD-short-slug.md`. The date is the publish date; the rest of the name becomes the address.
-2. Set `title` and `description` (the description is the summary shown in the listing, search results and link previews).
+2. Set `title` and `description` (the description is the summary shown in the Catalog, search results and link previews).
 3. Write, preview with `npm start`, then remove `draft: true` and push to `main`.
 
-Posts marked `draft: true` show in `npm start` but are never published. Optional front matter: `author:` with `name`, `role` and `url` adds a byline and names that person in the structured data (set `url: https://www.netria.dev/#founder` to link the byline to the founder block on the homepage) (without it, articles are credited to Netria); `updated: YYYY-MM-DD` shows an Updated date and sets the modified date for search engines and the sitemap; `image:` and `imageAlt:` set a dedicated 1200x630 PNG share image (otherwise the site-wide one is used). Markdown can include plain HTML (keep it free of blank lines). Each `##` section gets an id from its title and a "#" link beside it that copies the section's address, so keep section titles unique within an article. The decision-models article's interactive model explorer is built from `articles/2026-10-08-decision-models.11tydata.json`, with logos in `assets/logos/`: edit that file, including its `asOf` date, as models change. The listing, feed (`/articles/feed.xml`), sitemap and search and share metadata update automatically.
+Posts marked `draft: true` show in `npm start` but are never published. Optional front matter: `author:` with `name`, `role` and `url` adds a byline and names that person in the structured data (set `url: https://www.netria.dev/#founder` to link the byline to the founder block on the homepage) (without it, articles are credited to Netria); `updated: YYYY-MM-DD` shows an Updated date and sets the modified date for search engines and the sitemap; `image:` and `imageAlt:` set a dedicated 1200x630 PNG share image (otherwise the site-wide one is used). Markdown can include plain HTML (keep it free of blank lines). Each `##` section gets an id from its title and a "#" link beside it that copies the section's address, so keep section titles unique within an article. The decision-models article's interactive model explorer is built from `articles/2026-10-08-decision-models.11tydata.json`, with logos in `assets/logos/`: edit that file, including its `asOf` date, as models change. The Catalog's article list, feed (`/articles/feed.xml`), sitemap and search and share metadata update automatically.
 
 ## Project Structure
 
@@ -45,7 +45,7 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 .
 ├── .github/workflows/       # Build and deploy to GitHub Pages
 ├── _includes/               # Page templates
-├── articles/                # Markdown articles, listing and feed
+├── articles/                # Markdown articles and their feed
 ├── assets/                  # Logos, favicons, fonts, and social artwork
 ├── docs/superpowers/        # Approved design and implementation plan (not published)
 ├── tests/                   # Node contract tests (not published)
@@ -56,11 +56,12 @@ Posts marked `draft: true` show in `npm start` but are never published. Optional
 ├── index.html               # Semantic page content and metadata
 ├── robots.txt               # Points crawlers at the sitemap
 ├── legal.njk                # Legal notice and privacy page (/legal/)
-├── work.njk                 # Work page (/work/): the works one at a time down an LED tunnel, then an index of them all; entries in work.11tydata.json, recordings in assets/*-demo.mp4 (re-record one when its work's look changes)
+├── work.njk                 # Catalog page (/catalog/): the works one at a time down an LED tunnel, then an index of them all, then the articles; entries in work.11tydata.json, recordings in assets/*-demo.mp4 (re-record one when its work's look changes)
+├── moved.njk                # /work/ and /articles/, now forwarding to the Catalog (a link to /work/#xift keeps its work)
 ├── llms.njk                 # Generates llms.txt, a site summary for AI answer engines
 ├── sitemap.njk              # Generates sitemap.xml
 ├── script.js                # Mobile navigation and copy buttons
-├── work.js                  # Work page: the three.js tunnel, its panel, gestures and links; without it the page is the plain list
+├── work.js                  # Catalog page: the three.js tunnel, its panel, gestures and links; without it the page is the plain list
 ├── count.js                 # Visit counter: Cloudflare Web Analytics, asks first in the EU/EEA
 ├── pixels.js                # Moth pixels that follow the scroll (progressive)
 ├── signal.js                # Live WebGPU oscilloscope traces (progressive)

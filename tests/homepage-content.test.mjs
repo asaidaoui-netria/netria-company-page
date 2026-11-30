@@ -161,16 +161,17 @@ test("the principles section is gone, and its old links land on the process", ()
   assert.match(html, /<ol class="approach-list" id="principles">/);
 });
 
-test("the header links straight to the process and the founder", () => {
+test("the header links the Catalog and email only; the process and the founder are in the footer", () => {
   const nav = html.slice(html.indexOf('id="navMenu"'), html.indexOf("</nav>"));
-  assert.match(nav, /<a href="#approach">How we work<\/a>\s*<a href="#founder">About<\/a>\s*<a href="\/work\/">Work<\/a>\s*<a href="\/articles\/">Articles<\/a>/);
+  assert.match(nav, /id="navMenu">\s*<a href="\/catalog\/">Catalog<\/a>\s*<a class="nav-email"/);
+  assert.doesNotMatch(nav, /#approach|#founder|How we work|About/);
 });
 
 test("the footer names the registered company and links to the legal page", () => {
   const footer = html.match(/<footer class="footer">([\s\S]*?)<\/footer>/)[1];
   assert.match(footer, /<p class="footer-legal">© 2026 Netria SARLAU · RC Kénitra 78945 · ICE 003776887000054<\/p>/);
   assert.match(footer, /<nav class="footer-nav" aria-label="Footer">/);
-  for (const href of ["#approach", "#founder", "/work/", "/articles/", "https://www.linkedin.com/in/asaidalaoui/", "/legal/"]) {
+  for (const href of ["#approach", "#founder", "/catalog/", "https://www.linkedin.com/in/asaidalaoui/", "/legal/"]) {
     assert.ok(footer.includes(`href="${href}"`), href);
   }
 });

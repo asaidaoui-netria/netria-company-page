@@ -50,25 +50,31 @@ test("every page in the sitemap links one Markdown copy, and it is built", () =>
     assert.match(built(md), /^# \S/, `${md} starts with its title`);
   }
   assert.equal(mdOf("/"), "/index.md");
-  assert.equal(mdOf("/work/"), "/work.md");
+  assert.equal(mdOf("/catalog/"), "/catalog.md");
   assert.equal(mdOf("/sterope/"), "/sterope/data.md");
 });
 
-test("the copies of the home, legal and articles pages say everything their pages say", () => {
-  for (const url of ["/", "/legal/", "/articles/"]) {
+test("the copies of the home and legal pages say everything their pages say", () => {
+  for (const url of ["/", "/legal/"]) {
     const md = mdWords(built(mdOf(url))), found = blocks(html(url));
     assert.ok(found.length >= 10, `${url}: ${found.length} blocks`);
     for (const b of found) assert.ok(md.includes(b), `${mdOf(url)} lacks: ${b}`);
   }
 });
 
-test("the Work copy has every work, its words and its links", () => {
-  const md = built("work.md");
+test("the Catalog copy has every work and every article, with their words and links", () => {
+  const md = built("catalog.md"), page = html("/catalog/");
   for (const e of entries) {
-    assert.ok(md.includes(`## ${e.name}`), e.name);
+    assert.ok(md.includes(`### ${e.name}\n`), e.name);
     assert.ok(mdWords(md).includes(words(e.line)), e.name);
     for (const l of [...e.links, ...(e.notes ?? [])]) assert.ok(md.includes(`](${new URL(l.href, "https://www.netria.dev/").href})`), l.href);
   }
+  // Articles: the section's words (its intro, and each article's title and description) and links.
+  const section = page.slice(page.indexOf('<section id="articles">'), page.indexOf("</section>", page.indexOf('<section id="articles">')));
+  const said = blocks(`<main>${section}</main>`), copy = mdWords(md.slice(md.indexOf("## Articles")));
+  assert.ok(said.length >= 9, `${said.length} blocks`);
+  for (const b of said) assert.ok(copy.includes(b), `catalog.md lacks: ${b}`);
+  for (const [, href] of section.matchAll(/<a href="([^"]+)">/g)) assert.ok(md.includes(`](https://www.netria.dev${href})`), href);
 });
 
 test("each article's copy is its Markdown source, with the interactive parts named", () => {
@@ -107,7 +113,7 @@ test("structured data parses on every page and describes Sterope, its data, the 
   assert.equal(data.distribution.encodingFormat, "application/json");
   assert.ok(data.description.length >= 50 && data.creator?.name === "Netria", "Dataset Search needs a description of 50+ characters and a named creator");
 
-  const list = ld("/work/").find((n) => n["@type"] === "ItemList");
+  const list = ld("/catalog/").find((n) => n["@type"] === "ItemList");
   assert.deepEqual(list?.itemListElement.map((i) => [i.position, i.item.name, i.item.url]),
     entries.map((e, k) => [k + 1, e.name, new URL(e.links[0].href, "https://www.netria.dev/").href]));
 

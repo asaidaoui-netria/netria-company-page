@@ -96,10 +96,7 @@
             </button>
 
             <div class="nav-menu" id="navMenu">
-                <a href="/#approach">How we work</a>
-                <a href="/#founder">About</a>
-                <a href="/work/"{% if page.url == '/work/' %} aria-current="page"{% endif %}>Work</a>
-                <a href="/articles/"{% if page.url.startsWith('/articles/') %} aria-current="page"{% endif %}>Articles</a>
+                <a href="/catalog/"{% if page.url == '/catalog/' or page.url.startsWith('/articles/') %} aria-current="page"{% endif %}>Catalog</a>
                 <a class="nav-email" href="mailto:{{ site.email }}?subject=Project%20conversation">
                     Email Netria
                 </a>
@@ -122,8 +119,7 @@
         <nav class="footer-nav" aria-label="Footer">
             <a href="/#approach">How we work</a>
             <a href="/#founder">About</a>
-            <a href="/work/">Work</a>
-            <a href="/articles/">Articles</a>
+            <a href="/catalog/">Catalog</a>
             <a href="https://www.linkedin.com/in/asaidalaoui/">LinkedIn</a>
             <a href="mailto:{{ site.email }}">Email</a>
             <a href="/legal/"{% if page.url == '/legal/' %} aria-current="page"{% endif %}>Legal &amp; privacy</a>

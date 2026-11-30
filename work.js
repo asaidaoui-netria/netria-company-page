@@ -1,4 +1,4 @@
-// The Work page's tunnel: one screen per work down an LED corridor, drawn with three.js (the global THREE,
+// The Catalog's tunnel: one screen per work down an LED corridor, drawn with three.js (the global THREE,
 // vendored r147), above the plain All works index. work.njk adds work-live before first paint wherever WebGL2,
 // container queries and svh exist, and only then does this run. start() builds the scene; stop() takes all of it
 // down and hands the page back to the list through workOff(), after a failed start, a frame that throws, or a
@@ -74,8 +74,11 @@ function onSettle(i) {
     const text = `Work ${i + 1} of ${works.length}: ${works[i].name}`, hash = "#" + works[i].slug;
     if (say.textContent !== text) say.textContent = text;
     // Only the fragment changes (the hash is resolved against the page's own address, whatever a <base> says), and
-    // the address is a convenience: where it can't be rewritten, the tunnel goes on.
-    if (location.hash !== hash) try { history.replaceState(null, "", new URL(hash, location.href).href); } catch {}
+    // the address is a convenience: where it can't be rewritten, the tunnel goes on. Until the page has loaded, a
+    // link to another part of it (/catalog/#articles) keeps its hash: the browser may not have scrolled there yet,
+    // and would look for the work's id instead (moved to data-slug, so the page would stay on the tunnel).
+    const elsewhere = location.hash.length > 1 && slugAt(location.hash) < 0 && document.readyState !== "complete";
+    if (location.hash !== hash && !elsewhere) try { history.replaceState(null, "", new URL(hash, location.href).href); } catch {}
     playFocused();
 }
 
@@ -674,7 +677,7 @@ async function start() {
     media.className = "work-media";
     media.setAttribute("aria-hidden", "true");
     tunnel.append(media);
-    // A link to a work (/work/#xift) starts the tunnel there, with no flight: the first frame fills the panel.
+    // A link to a work (/catalog/#xift) starts the tunnel there, with no flight: the first frame fills the panel.
     const linked = slugAt(location.hash);
     if (linked >= 0) goTo(linked, { jump: true });
     computeArea(); // draws the first frame

@@ -21,14 +21,14 @@ export default function (eleventyConfig) {
     eleventyConfig.addGlobalData("site", SITE);
 
     // The layer for agents: each page's Markdown copy (agents/), linked from its head, and llms-full.txt with all of them.
-    // The Work page's words, for its copy too.
+    // The works' words, for the Catalog's copy too.
     eleventyConfig.addGlobalData("work", async () => JSON.parse(await readFile("work.11tydata.json", "utf8")));
     eleventyConfig.addFilter("mdUrl", (url) => (url === "/" ? "/index.md" : url.replace(/\/$/, ".md")));
     eleventyConfig.addFilter("absUrl", (href) => new URL(href, `${SITE.url}/`).href);
     // An article's source as its copy; template tags (the model explorer) become a pointer to the page.
     eleventyConfig.addFilter("mdBody", (src) => src.replace(/\{%[\s\S]*?%\}/g, "*(Interactive on the web page.)*"));
     eleventyConfig.on("eleventy.after", async ({ directories, results }) => {
-        const first = ["/index.md", "/work.md", "/sterope/data.md", "/articles.md"];
+        const first = ["/index.md", "/catalog.md", "/sterope/data.md"];
         const rank = (url) => first.indexOf(url) + 1 || (url === "/legal.md" ? 9 : 5); // articles in their list's order
         const copies = results.filter((r) => r.url?.endsWith(".md")).map(({ url, content }) => ({ url, content }));
         copies.push({ url: "/sterope/data.md", content: await readFile("sterope/data.md", "utf8") });

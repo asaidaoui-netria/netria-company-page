@@ -33,7 +33,7 @@ test("every local file the homepage references is published", () => {
 });
 
 test("built pages reference stylesheets and scripts by content version", async () => {
-  for (const page of ["index.html", "articles/index.html", "work/index.html"]) {
+  for (const page of ["index.html", "catalog/index.html", "legal/index.html"]) {
     const html = readFileSync(join(out, page), "utf8");
     for (const file of VERSIONED) {
       const refs = [...html.matchAll(new RegExp(`(?:src|href)="/?${file.replace(".", "\\.")}([^"]*)"`, "g"))];
@@ -54,12 +54,12 @@ test("internal files and drafts stay out of the published site", () => {
   for (const file of drafts) {
     const slug = file.replace(/^\d{4}-\d{2}-\d{2}-/, "").replace(/\.md$/, "");
     assert.ok(!built(join("articles", slug)), `draft ${file} was published`);
-    assert.doesNotMatch(readFileSync(join(out, "articles/index.html"), "utf8"), new RegExp(slug));
+    assert.doesNotMatch(readFileSync(join(out, "catalog/index.html"), "utf8"), new RegExp(slug));
   }
 });
 
-test("articles ship a listing, feed, sitemap and robots file", () => {
-  for (const path of ["articles/index.html", "articles/feed.xml", "sitemap.xml", "robots.txt"]) {
+test("articles ship a listing (in the Catalog), feed, sitemap and robots file", () => {
+  for (const path of ["catalog/index.html", "articles/feed.xml", "sitemap.xml", "robots.txt"]) {
     assert.ok(built(path), path);
   }
   assert.match(readFileSync(join(out, "articles/feed.xml"), "utf8"), /^<\?xml/);
@@ -180,8 +180,8 @@ test("no page locks native scroll", () => {
   assert.ok(!STATIC.includes("scenes.js") && !VERSIONED.includes("scenes.js"));
   assert.doesNotMatch(read("styles.css"), /html\.js\b|html\.paged/);
   const live = (html) => html.replace(/<!--[\s\S]*?-->/g, "").replace(/\{#[\s\S]*?#\}/g, "");
-  assert.match(live(read("index.html")), /<a href="\/articles\/">Articles<\/a>/);
-  assert.match(live(read("_includes/base.njk")), /<a href="\/articles\/"/);
+  assert.match(live(read("index.html")), /<a href="\/catalog\/">Catalog<\/a>/);
+  assert.match(live(read("_includes/base.njk")), /<a href="\/catalog\/"/);
 });
 
 test("deploys run the tests before building", () => {
