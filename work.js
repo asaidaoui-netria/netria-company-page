@@ -499,13 +499,17 @@ function pick(clientX, clientY) {
 }
 
 // A wheel gesture is a run of events under 180ms apart. The page's own scrolling counts as part of one, so a
-// scroll that brings the page back to the top keeps its tail. The tunnel moves target by deltaY / 280 and
-// settles on the nearest work after 150ms of quiet; with reduced motion a gesture jumps one work.
+// scroll that brings the page back to the top keeps its tail. One that starts mostly sideways stays the page's (a
+// trackpad's Back and Forward). The tunnel moves target by deltaY / 280 and settles on the nearest work after 150ms
+// of quiet; with reduced motion a gesture jumps one work.
 function onWheel(e) {
     if (e.ctrlKey) return;
     const fresh = e.timeStamp - Math.max(lastWheelAt, lastScrollAt) >= 180;
     lastWheelAt = e.timeStamp;
-    if (fresh) wheelMine = e.cancelable && pinned() && !onMore(e.target) && !(e.deltaY > 0 && atLast());
+    if (fresh) {
+        wheelMine = e.cancelable && pinned() && Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !onMore(e.target) &&
+            !(e.deltaY > 0 && atLast());
+    }
     if (!wheelMine) return;
     e.preventDefault();
     if (REDUCE.matches) {
