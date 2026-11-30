@@ -1,0 +1,33 @@
+---
+layout: base.njk
+permalink: /card/
+title: Contact card
+description: Every way to reach Abderrahman Said-Alaoui, founder of Netria, with a contact card to save to your phone.
+---
+{#- Where the QR code and NFC tag lead (both hold https://www.netria.dev/card/). Every link here is also in the vCard
+    (assets/abderrahman-said-alaoui.vcf); tests/card.test.mjs checks they agree. -#}
+<article class="article card">
+    <header class="card-head">
+        <img class="founder-photo" src="/assets/founder.webp" alt="" width="96" height="96">
+        <div>
+            <h1>Abderrahman <span>Said-Alaoui</span></h1>
+            <p class="card-role">Founder, Netria</p>
+        </div>
+    </header>
+    <p class="article-lede">Netria builds web apps, internal tools and automations for teams whose work has outgrown spreadsheets and off-the-shelf software.</p>
+
+    {#- No download attribute: without it, iPhone Safari opens the card in Contacts instead of saving a file. -#}
+    <a class="button button-primary card-save" href="/assets/abderrahman-said-alaoui.vcf">Save contact <span aria-hidden="true">↓</span></a>
+
+    <ul class="card-links">
+        <li><a href="mailto:{{ site.email }}?subject=Project%20conversation">Email <span>{{ site.email }}</span></a></li>
+        <li><a href="https://www.linkedin.com/in/asaidalaoui/">LinkedIn <span>in/asaidalaoui</span></a></li>
+        <li><a href="https://x.com/abdou__dev">X <span>@abdou__dev</span></a></li>
+        <li><a href="/">Website <span>netria.dev</span></a></li>
+    </ul>
+
+    <figure class="card-qr">
+        <img src="/assets/card-qr.svg" alt="QR code for www.netria.dev/card/" width="148" height="148">
+        <figcaption>Scan to open this card on another phone.</figcaption>
+    </figure>
+</article>

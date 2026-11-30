@@ -54,10 +54,10 @@ test("every page in the sitemap links one Markdown copy, and it is built", () =>
   assert.equal(mdOf("/sterope/"), "/sterope/data.md");
 });
 
-test("the copies of the home and legal pages say everything their pages say", () => {
-  for (const url of ["/", "/legal/"]) {
+test("the copies of the home, legal and contact card pages say everything their pages say", () => {
+  for (const [url, least] of [["/", 10], ["/legal/", 10], ["/card/", 6]]) {
     const md = mdWords(built(mdOf(url))), found = blocks(html(url));
-    assert.ok(found.length >= 10, `${url}: ${found.length} blocks`);
+    assert.ok(found.length >= least, `${url}: ${found.length} blocks`);
     for (const b of found) assert.ok(md.includes(b), `${mdOf(url)} lacks: ${b}`);
   }
 });

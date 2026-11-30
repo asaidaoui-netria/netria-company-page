@@ -1,0 +1,2 @@
+# vCards need CRLF line endings (vCard 3.0) and carry a base64 photo: git must not convert or whitespace-check them.
+*.vcf binary
