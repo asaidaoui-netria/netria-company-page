@@ -605,12 +605,12 @@ const strayMove = guard((e) => e.currentTarget.isConnected || onTouchMove(e));
 const strayEnd = guard((e) => e.currentTarget.isConnected || onTouchEnd(e));
 
 // A press on the canvas (the panel, over it, keeps its own): a tap, under 6px and 500ms, flies to the screen under
-// it, or opens the one in focus in this tab; with the phone menu open it only closes the menu (script.js). Only a
-// press with the page at the top and still for 150ms is a tap: on a scrolled page, or stopping a scroll's momentum,
-// a touch isn't one. The mouse drags the tunnel here.
+// it, or opens the one in focus in this tab; with the phone menu open it only closes the menu (script.js). A touch
+// or pen is a tap only with the page at the top and still for 150ms, so one that stops a scroll's momentum isn't
+// (ruling R27: a mouse click is deliberate, and counts anywhere). The mouse drags the tunnel here.
 function onPress(e) {
     if (e.button) return;
-    const quiet = e.timeStamp - lastScrollAt > 150 && pinned();
+    const quiet = e.pointerType === "mouse" || (e.timeStamp - lastScrollAt > 150 && pinned());
     down = { x: e.clientX, y: e.clientY, t: e.timeStamp, quiet, menu: document.body.classList.contains("menu-open") };
     if (e.pointerType !== "mouse") return;
     canvas.setPointerCapture(e.pointerId);

@@ -89,8 +89,9 @@ data.
 The page has two states, keyed on a `work-live` class on `<html>`, the way the homepage keys its moth on
 `pixels-live` (index.html:9, :106; pixels.js `stop()`).
 
-- An inline line just before the tunnel adds `work-live` when `window.WebGL2RenderingContext` exists. It runs
-  before first paint, so the page never jumps from one state to the other on a normal load.
+- An inline line just before the tunnel adds `work-live` when `window.WebGL2RenderingContext` exists, and
+  `CSS.supports` passes container queries (`container-type: size`) and `svh`, which the layout is made of. It
+  runs before first paint, so the page never jumps from one state to the other on a normal load.
 - The same inline line defines one small undo function: it removes `work-live`, puts the entries' ids back (see
   the next point) and, if the hash names a work, scrolls to that entry. It is the only way back to the list.
 - three.js and work.js load with `defer`, three.js first. Each script tag has an `onerror` that calls the undo
@@ -146,7 +147,8 @@ The page has two states, keyed on a `work-live` class on `<html>`, the way the h
   the panel's buttons and links work as usual, and the open "More" text scrolls on its own. Once the page has
   scrolled down, the wheel and swipes scroll the page as normal everywhere, and scrolling back up brings the
   tunnel back.
-- **Mouse wheel and trackpad** fly forward and back, and settle on a work when you stop. Past the last work, the
+- **Mouse wheel and trackpad** fly forward and back, and settle on a work when you stop; a gesture that moves 2px
+  or more steps at least one work, so one notch of a mouse wheel flies to the next. Past the last work, the
   page scrolls, but only on a new gesture: the rest of a flick that reached the last work is swallowed until the
   wheel has been quiet for about 180ms (the same lock as the homepage pager's, cefeefc). Coming back, the same
   holds: when a scroll brings the page back to the top, the tunnel takes the wheel only from the next gesture,
@@ -158,10 +160,12 @@ The page has two states, keyed on a `work-live` class on `<html>`, the way the h
   handed to the page: at the last work, the next swipe up scrolls the page, with the browser's own momentum,
   while a swipe down still flies back. At the first work, a swipe down does nothing. The direction is decided on
   the swipe's first move, so a swipe back is never taken by the browser. `overscroll-behavior-y: none` on
-  /work/ keeps Android's pull-to-refresh from reloading the page.
+  /work/, for `(pointer: coarse)` only, keeps Android's pull-to-refresh from reloading the page. (In Safari it
+  would stop a mouse wheel the tunnel lets through from scrolling the page: WebKit bug 281300.)
 - **Tap** an upcoming screen to fly to it. Tap the screen in focus to open its primary link in the same tab, as
   the current page does. While the phone menu is open, a tap only closes the menu (script.js closes it on any
-  outside click and lets the click through).
+  outside click and lets the click through). A touch is a tap only with the page at rest at the top, so one that
+  stops a scroll's momentum opens nothing; a mouse click counts however far the page has scrolled.
 - **Depth meter** on the right: one tick per work, with the current work highlighted. Tap a tick, or slide a
   finger along the meter, to fly there. The whole strip is the target, so it still works at 15 to 20 works.
 - **Panel**: previous and next buttons, plus an "All works" link to `#all-work`.
@@ -280,9 +284,9 @@ Contract tests in the existing style (one real build, regexes over the built HTM
 - work.js plays a recording only when reduced motion is off (today's pin, tests/work.test.mjs:58-59).
 - `<h1>Work</h1>` comes before the tunnel, and the intro sentence sits inside All works.
 - The inline `work-live` line comes before the tunnel, and the id-moving line comes right after the All works
-  list. `overscroll-behavior-y: none` is scoped to /work/. three.js loads from the vendored file with its SRI
-  hash, `defer`, before work.js, and both script tags carry the `onerror`. There are no other external scripts
-  and no iframes.
+  list. `overscroll-behavior-y: none` is scoped to /work/ and `(pointer: coarse)`. three.js loads from the
+  vendored file with its SRI hash, `defer`, before work.js, and both script tags carry the `onerror`. There are
+  no other external scripts and no iframes.
 - The built page has no `<video>` (work.js creates them).
 - The footer and the "All works" section come after the tunnel.
 - `count.js` passes `spa: false`.
