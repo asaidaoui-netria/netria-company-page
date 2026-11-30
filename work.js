@@ -1,7 +1,8 @@
 // The Work page's tunnel: one screen per work down an LED corridor, drawn with three.js (the global THREE,
-// vendored r147), above the plain All works index. work.njk adds work-live before first paint wherever WebGL2
-// exists, and only then does this run. start() builds the scene; stop() takes all of it down and hands the page
-// back to the list through workOff(), after a failed start, a frame that throws, or a context lost for good.
+// vendored r147), above the plain All works index. work.njk adds work-live before first paint wherever WebGL2,
+// container queries and svh exist, and only then does this run. start() builds the scene; stop() takes all of it
+// down and hands the page back to the list through workOff(), after a failed start, a frame that throws, or a
+// context lost for good.
 // Ported from the Tunnel prototype (scratch/work-page-prototypes/index.html).
 
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)"); // read live: it can change while the page is open
@@ -489,7 +490,7 @@ const hint = $(".work-hint"), meter = $(".work-meter");
 const pinned = () => scrollY < 1;
 const atLast = () => Math.round(view.target) >= works.length - 1;
 const onMore = (el) => el.closest(".work-panel.is-open") && panel.scrollHeight > panel.clientHeight;
-let wheelMine = false, lastWheelAt = -Infinity, lastScrollAt = -Infinity, snap = 0;
+let wheelMine = false, lastWheelAt = -Infinity, lastScrollAt = -Infinity, snap = 0, wheelFrom = 0;
 let swipeMine = false, pull = null, down = null; // the touch swipe's owner, the drag, the press on the canvas
 
 // Inputs move the tunnel through here, or drag it: the first move takes the hint away.
@@ -508,8 +509,10 @@ function pick(clientX, clientY) {
 
 // A wheel gesture is a run of events under 180ms apart. The page's own scrolling counts as part of one, so a
 // scroll that brings the page back to the top keeps its tail. One that starts mostly sideways stays the page's (a
-// trackpad's Back and Forward). The tunnel moves target by deltaY / 280 and settles on the nearest work after 150ms
-// of quiet; with reduced motion a gesture jumps one work.
+// trackpad's Back and Forward). The tunnel moves target by deltaY / 280 and settles after 150ms of quiet on the
+// nearest work, or, if that is the work it settled from, on the next one its way once it has gone 2px (ruling R23:
+// one mouse notch, 100px or a slow Mac's few, steps a work; a 1px stray doesn't); the gesture goes on from there.
+// With reduced motion a gesture jumps one work.
 function onWheel(e) {
     if (e.ctrlKey) return;
     const fresh = e.timeStamp - Math.max(lastWheelAt, lastScrollAt) >= 180;
@@ -517,6 +520,7 @@ function onWheel(e) {
     if (fresh) {
         wheelMine = e.cancelable && pinned() && Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !onMore(e.target) &&
             !(e.deltaY > 0 && atLast());
+        wheelFrom = Math.round(view.target);
     }
     if (!wheelMine) return;
     e.preventDefault();
@@ -528,7 +532,11 @@ function onWheel(e) {
     view.target = clamp(view.target + (e.deltaY * (e.deltaMode ? 30 : 1)) / 280, -0.3, works.length - 0.7);
     requestDraw();
     clearTimeout(snap);
-    snap = setTimeout(guard(() => goTo(Math.round(view.target))), 150);
+    snap = setTimeout(guard(() => {
+        const d = view.target - wheelFrom, k = Math.round(view.target);
+        goTo(k === wheelFrom && Math.abs(d) >= 2 / 280 ? wheelFrom + Math.sign(d) : k);
+        wheelFrom = view.target;
+    }), 150);
 }
 
 // A drag, by one finger or the mouse, once it has gone 6px: the camera follows it (half the scene area's height
@@ -597,18 +605,20 @@ const strayMove = guard((e) => e.currentTarget.isConnected || onTouchMove(e));
 const strayEnd = guard((e) => e.currentTarget.isConnected || onTouchEnd(e));
 
 // A press on the canvas (the panel, over it, keeps its own): a tap, under 6px and 500ms, flies to the screen under
-// it, or opens the one in focus in this tab; with the phone menu open it only closes the menu (script.js). The
-// mouse drags the tunnel here.
+// it, or opens the one in focus in this tab; with the phone menu open it only closes the menu (script.js). Only a
+// press with the page at the top and still for 150ms is a tap: on a scrolled page, or stopping a scroll's momentum,
+// a touch isn't one. The mouse drags the tunnel here.
 function onPress(e) {
     if (e.button) return;
-    down = { x: e.clientX, y: e.clientY, t: e.timeStamp, menu: document.body.classList.contains("menu-open") };
+    const quiet = e.timeStamp - lastScrollAt > 150 && pinned();
+    down = { x: e.clientX, y: e.clientY, t: e.timeStamp, quiet, menu: document.body.classList.contains("menu-open") };
     if (e.pointerType !== "mouse") return;
     canvas.setPointerCapture(e.pointerId);
     dragFrom(e.clientY, e.timeStamp);
 }
 
 function onRelease(e) {
-    const tap = e.type === "pointerup" && down && !down.menu && !view.dragging && e.timeStamp - down.t < 500 &&
+    const tap = e.type === "pointerup" && down?.quiet && !down.menu && !view.dragging && e.timeStamp - down.t < 500 &&
         Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6;
     down = null;
     if (e.pointerType === "mouse") dragEnd(e.timeStamp);
@@ -681,9 +691,10 @@ async function start() {
     resize.observe(panel);
     sight.observe(tunnel);
     observers.push(resize, sight);
-    // A lost context (a phone switching apps) only pauses: three.js asks for it back and re-inits on restore, and
-    // the pictures upload again. One not back within 3 seconds of the page being visible hands back the list; while
-    // hidden nothing counts, since a browser may only give the context back once the page is shown again.
+    // A lost context (a phone switching apps) only pauses: three.js asks for it back and re-inits on restore (which
+    // drops the clear colour: set again here), and the pictures upload again. One not back within 3 seconds of the
+    // page being visible hands back the list; while hidden nothing counts, since a browser may only give the context
+    // back once the page is shown again.
     const lossCount = () => {
         clearTimeout(lossTimer);
         if (why.lost && !why.hidden) lossTimer = setTimeout(() => stop(new Error("WebGL context not restored")), 3000);
@@ -699,6 +710,7 @@ async function start() {
         lossCount();
     }, { signal });
     canvas.addEventListener("webglcontextrestored", () => {
+        renderer.setClearColor(0x050706, 1);
         for (const t of textures) if (t?.image) t.needsUpdate = true;
         setPaused("lost", false);
         lossCount();

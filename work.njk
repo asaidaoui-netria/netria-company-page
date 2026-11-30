@@ -28,12 +28,13 @@ permalink: /work/
 {%- endif %}
 {%- endmacro %}
 <script>
-    // Before first paint: the tunnel state (work-live) wherever WebGL2 exists; work-hash keeps the panel's
-    // build-time text hidden until work.js has shown the work the link names. workOff() is the one way back
-    // to the plain list: the script tags' onerror and work.js's stop() call it.
-    if (window.WebGL2RenderingContext) {
+    // Before first paint: the tunnel state (work-live) wherever WebGL2 exists, and the container queries and svh
+    // its layout is made of; work-hash keeps the panel's build-time text hidden until work.js has shown the work
+    // the link names (not needed for the first work's link: that text is the first work's). workOff() is the one
+    // way back to the plain list: the script tags' onerror and work.js's stop() call it.
+    if (window.WebGL2RenderingContext && CSS.supports("container-type: size") && CSS.supports("height: 1svh")) {
         document.documentElement.classList.add("work-live");
-        if (location.hash.length > 1) document.documentElement.classList.add("work-hash");
+        if (location.hash.length > 1 && location.hash !== "#{{ entries[0].slug }}") document.documentElement.classList.add("work-hash");
     }
     function workOff() {
         document.documentElement.classList.remove("work-live", "work-hash");

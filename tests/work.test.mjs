@@ -91,7 +91,8 @@ test("the Work page is linked from every page's navigation, the sitemap and llms
 
 test("the page picks its state before first paint, and one function hands back the list", () => {
   const first = page.match(/<main id="main">\s*<script>([\s\S]*?)<\/script>/)[1];
-  assert.match(first, /WebGL2RenderingContext/);
+  assert.match(first, /window\.WebGL2RenderingContext && CSS\.supports\("container-type: size"\) && CSS\.supports\("height: 1svh"\)/, "the tunnel needs WebGL2, container queries and svh");
+  assert.ok(first.includes(`location.hash !== "#${entries[0].slug}"`), "a link to the first work keeps the panel's text in view");
   assert.match(first, /classList\.add\("work-live"\)/);
   assert.match(first, /function workOff\(\)/);
   assert.ok(tunnelAt > 0 && page.indexOf("<h1>Work</h1>") < tunnelAt && tunnelAt < listAt);
@@ -115,6 +116,7 @@ test("CSS: no tunnel without work-live; with it, one line per work and no pull-t
   assert.match(workCss, /\.work-live \.work-tunnel \{[^}]*height: calc\(100svh - var\(--header-height\)\);/);
   assert.match(workCss, /\.work-live #all-work :is\(\.work-line, \.work-notes, \.work-poster, \.work-links li \+ li\) \{\s*display: none;/);
   assert.match(workCss, /html\.work-live \{[^}]*overscroll-behavior-y: none;/);
+  assert.match(workCss, /@media \(pointer: coarse\) \{\s*html\.work-live \{\s*overscroll-behavior-y: none;\s*\}\s*\}/, "touch only: in Safari a mouse wheel scrolls nothing under it");
   assert.match(workCss, /\.work-live \.count-ask \{/);
   assert.match(workCss, /\.work-hash :is\(\.work-entry, \.work-count span\) \{\s*visibility: hidden;/, "a shared link shows no work until work.js picks it");
   assert.match(workCss, /\.work-live \.work-tunnel \{[^}]*container-type: size;/);

@@ -2595,15 +2595,19 @@ main + .footer {
     border: 1px solid var(--color-border);
 }
 
-/* The tunnel state: work-live, set before first paint wherever WebGL2 exists, and taken off by workOff().
-   The tunnel fills the screen under the header, the panel names the page, and All works keeps one line
-   per work (kind · year, name, primary link), so nothing hidden is focusable or fetched. */
+/* The tunnel state: work-live, set before first paint wherever WebGL2, container queries and svh exist, and taken
+   off by workOff(). The tunnel fills the screen under the header, the panel names the page, and All works keeps
+   one line per work (kind · year, name, primary link), so nothing hidden is focusable or fetched. */
 .work-tunnel {
     display: none;
 }
 
-html.work-live {
-    overscroll-behavior-y: none;
+/* No pull-to-refresh (Android) under a swipe. Touch only: in Safari, with any value but auto, a mouse wheel's
+   events that the tunnel lets through (its listener isn't passive) scroll nothing (WebKit bug 281300). */
+@media (pointer: coarse) {
+    html.work-live {
+        overscroll-behavior-y: none;
+    }
 }
 
 /* flow-root keeps the tunnel's top margin inside .work, so main starts at 0 and #main (the skip link) is the top. */
