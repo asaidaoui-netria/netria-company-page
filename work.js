@@ -64,9 +64,10 @@ function onCurrent(i) {
     fade = setTimeout(guard(() => fill(i)), 140);
 }
 
-// Settled on a work: say so, and play its recording.
+// Settled on a work: say so (once: settling back on the same work isn't news), and play its recording.
 function onSettle(i) {
-    say.textContent = `Work ${i + 1} of ${works.length}: ${works[i].name}`;
+    const text = `Work ${i + 1} of ${works.length}: ${works[i].name}`;
+    if (say.textContent !== text) say.textContent = text;
     playFocused();
 }
 
@@ -96,15 +97,16 @@ function fill(i) {
 }
 
 // The closed panel shows as many whole lines of the description as the space it has left holds (none, if a long
-// name takes it all), up to the stylesheet's cap. Open, the description is shown in full.
+// name takes it all: then it takes no room but stays for screen readers), up to the stylesheet's cap. Open, the
+// description is shown in full.
 function fitLine() {
     const line = entry.querySelector(".work-line");
     line.style.removeProperty("-webkit-line-clamp");
-    line.style.removeProperty("display");
+    line.style.removeProperty("max-height");
     if (panel.classList.contains("is-open")) return;
     const n = Math.floor(line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).lineHeight) + 0.02);
     if (n) line.style.setProperty("-webkit-line-clamp", n);
-    else line.style.display = "none";
+    else line.style.maxHeight = "0";
 }
 
 function setOpen(open) {
@@ -132,8 +134,10 @@ function recording(i) {
     v.playsInline = true;
     v.loop = true;
     v.preload = "auto";
+    // halt() pauses every recording when the work in focus changes, so a playing one for the work in focus is its
+    // own, even if the tunnel has moved a little since (a step there and back) and not settled again.
     v.addEventListener("playing", guard(() => {
-        if (settledOn !== i) return;
+        if (view.current !== i) return;
         t.needsUpdate = true; // its current frame now: three.js would otherwise wait for the first frame callback
         items[i].mat.uniforms.map.value = t;
         requestDraw();
@@ -143,7 +147,7 @@ function recording(i) {
 }
 
 // Every recording stops and its screen shows its picture again; those more than one work from i let go of
-// their file.
+// their file and their GPU copy (three.js uploads it again when it next plays).
 function halt(i = view.current) {
     videos.forEach(({ v, t }, k) => {
         v.pause();
@@ -152,6 +156,7 @@ function halt(i = view.current) {
         if (Math.abs(k - i) > 1 && v.hasAttribute("src")) {
             v.removeAttribute("src");
             v.load();
+            t.dispose();
         }
     });
 }
@@ -487,9 +492,9 @@ async function start() {
     if (stopped) return; // it threw
     // The panel can take its new size a frame after the tunnel's (its sizes are in container units), so it is
     // watched too; but not while More has it open, since opening More resizes it.
-    const resize = new ResizeObserver((es) => {
+    const resize = new ResizeObserver(guard((es) => {
         if (es.some((e) => e.target === tunnel) || !panel.classList.contains("is-open")) computeArea();
-    });
+    }));
     // Out of view counts the fixed header (77px with its border) as covered: at the foot of the page the
     // tunnel's last row stays under it.
     const sight = new IntersectionObserver((es) => setPaused("away", !es.at(-1).isIntersecting), { rootMargin: "-80px 0px 0px" });
@@ -536,6 +541,8 @@ async function start() {
     });
     tunnel.addEventListener("pointerdown", retry, { signal });
     tunnel.addEventListener("pointerup", retry, { signal });
+    // A font that arrives late (they swap in) can re-wrap the name and the links: fit the description again.
+    document.fonts.ready.then(guard(() => stopped || fitLine()));
 
     loadPictures();
     document.documentElement.classList.remove("work-hash");
