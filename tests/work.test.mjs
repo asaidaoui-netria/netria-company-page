@@ -143,3 +143,9 @@ test("recordings start in work.js, muted and inline, and never with reduced moti
 test("the tunnel leaves page pans and pinch zoom to the browser", () => {
   assert.match(workCss, /\.work-live \.work-tunnel \{[^}]*touch-action: pan-y pinch-zoom;/);
 });
+
+test("the beacon counts page loads only, not moves in the tunnel", () => {
+  assert.ok(read("count.js").includes("JSON.stringify({ token: TOKEN, spa: false })"));
+  assert.doesNotMatch(js, /scrollRestoration/);
+  assert.doesNotMatch(js, /decodeURIComponent|querySelector\(location\.hash/);
+});

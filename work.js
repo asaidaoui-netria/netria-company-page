@@ -22,6 +22,8 @@ const works = [...document.querySelectorAll(".work-index > li")].map((li) => ({
     light: "light" in li.dataset,
     cover: li.dataset.cover ?? "app",
 }));
+// The work a hash names ("#xift"), or -1: the one way a hash is read, and it is only ever compared with the slugs.
+const slugAt = (hash) => works.findIndex((w) => "#" + w.slug === hash);
 
 const W_S = 2, H_S = 3; // a screen, in world units: 2:3 like the recordings
 const S = 7, HW = 3.4, HH = 2.6; // works 7 units apart, in a corridor 6.8 wide and 5.2 high
@@ -53,21 +55,24 @@ let retryPlay = false, fade = 0, refocus = false, reduced = REDUCE.matches;
 const guard = (f) => (...a) => { try { return f(...a); } catch (e) { stop(e); } };
 
 // ---------------------------------------------------------------- the panel and the recordings
-// A new work in focus: More closes, every recording stops, and the panel's words crossfade to the new work's.
+// A new work in focus: More closes, every recording stops, and the panel's words crossfade to the new work's (at
+// once with reduced motion, or for the work a link starts on, whose panel shows no other work first).
 function onCurrent(i) {
     refocus ||= entry.contains(document.activeElement); // noted before More closes: a hidden note loses its focus
     setOpen(false);
     halt(i);
     clearTimeout(fade);
-    if (REDUCE.matches) return fill(i);
+    if (REDUCE.matches || document.documentElement.classList.contains("work-hash")) return fill(i);
     entry.classList.add("is-out");
     fade = setTimeout(guard(() => fill(i)), 140);
 }
 
-// Settled on a work: say so (once: settling back on the same work isn't news), and play its recording.
+// Settled on a work: say so (once: settling back on the same work isn't news), put it in the address (replacing
+// the history entry, so Back isn't filled with steps), and play its recording.
 function onSettle(i) {
-    const text = `Work ${i + 1} of ${works.length}: ${works[i].name}`;
+    const text = `Work ${i + 1} of ${works.length}: ${works[i].name}`, hash = "#" + works[i].slug;
     if (say.textContent !== text) say.textContent = text;
+    if (location.hash !== hash) history.replaceState(null, "", hash);
     playFocused();
 }
 
@@ -384,7 +389,7 @@ function computeArea() {
 // ---------------------------------------------------------------- moving
 function goTo(i, { jump = REDUCE.matches } = {}) {
     view.target = clamp(i, 0, works.length - 1);
-    if (jump) view.s = view.target;
+    if (jump) lastS = view.s = view.target; // a jump has no speed to glow with
     requestDraw();
 }
 
@@ -657,6 +662,9 @@ async function start() {
     media.className = "work-media";
     media.setAttribute("aria-hidden", "true");
     tunnel.append(media);
+    // A link to a work (/work/#xift) starts the tunnel there, with no flight: the first frame fills the panel.
+    const linked = slugAt(location.hash);
+    if (linked >= 0) goTo(linked, { jump: true });
     computeArea(); // draws the first frame
     if (stopped) return; // it threw
     // The panel can take its new size a frame after the tunnel's (its sizes are in container units), so it is
@@ -703,6 +711,21 @@ async function start() {
     ticks.forEach((b, i) => b.addEventListener("click", () => fly(i), { signal }));
     gestures();
     more.addEventListener("click", guard(() => setOpen(!panel.classList.contains("is-open"))), { signal });
+    // A name in All works flies the tunnel to its work from the top of the page, and the next Tab starts from the
+    // panel. A click with a modifier key keeps the link's own behaviour (a new tab, say).
+    $(".work-index").addEventListener("click", guard((e) => {
+        const a = e.target.closest('.work-name a[href^="#"]'), i = a ? slugAt(a.getAttribute("href")) : -1;
+        if (i < 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        scrollTo({ top: 0 });
+        goTo(i);
+        panel.focus({ preventScroll: true });
+    }), { signal });
+    // A work's hash in the address bar (typed, or Back to it) flies there; any other hash is the browser's.
+    addEventListener("hashchange", guard(() => {
+        const i = slugAt(location.hash);
+        if (i >= 0) goTo(i);
+    }), { signal });
     // A touch grants a play() only on its way up (pointerup), a mouse on its way down.
     const retry = guard(() => {
         if (!retryPlay) return;
@@ -715,7 +738,7 @@ async function start() {
     document.fonts.ready.then(guard(() => stopped || fitLine()));
 
     loadPictures();
-    document.documentElement.classList.remove("work-hash");
+    document.documentElement.classList.remove("work-hash"); // the panel holds the linked work (or work 0's own text)
     requestDraw();
 }
 

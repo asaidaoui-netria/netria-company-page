@@ -34,7 +34,7 @@ function asksFirst(zone) {
         const beacon = document.createElement("script");
         beacon.type = "module";
         beacon.src = BEACON;
-        beacon.dataset.cfBeacon = JSON.stringify({ token: TOKEN });
+        beacon.dataset.cfBeacon = JSON.stringify({ token: TOKEN, spa: false });
         document.head.append(beacon);
     };
 
