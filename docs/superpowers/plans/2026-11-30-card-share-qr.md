@@ -13,9 +13,9 @@
 ## Global Constraints
 
 - **QR content:** `https://www.netria.dev/card/`, level H, 33×33 modules. Data from `~/Development/scratch/card-share-prototypes/qr.json`. `sha256(rows.join("\n"))` = `0a53b39dabfb133bb715becf259b0d535f52a3c0e035308ad6d714fff7b63e2d`.
-- **Centre hole:** modules 12–20 in both x and y (9×9) carry no LEDs. The moth is drawn at 24×24 over the centre 8×8 modules, from module 12.5. Its colours are ×1.35, capped at 255.
-- **QR size:** `Q = min(0.9 × width, 0.72 × height)`, centred. Each LED is `0.86 × Q/33` and centred in its module.
-- **Look:** lit modules in `#63ff72` (99, 255, 114) on the page background.
+- **Centre hole:** modules 12–20 of the code in both x and y (9×9) carry no LEDs. The moth is drawn at 24×24 over the centre 8×8 modules, from code module 12.5. Its colours are ×1.35, capped at 255.
+- **QR size:** the panel is the 33-module code plus a 4-module quiet zone, 41 modules a side. `Q = min(0.9 × width, 0.72 × height)`, centred. Each LED is `0.86 × Q/41` and centred in its module.
+- **Look (owner's change during Task 3):** a lit panel. LEDs in `#63ff72` (99, 255, 114) on the light modules and the quiet zone; the code's dark modules stay dark. Not the inverted lit-modules look.
 - **Flight:**
   - Pixels sampled every 2 CSS px; skip any pixel with alpha < 100 or luminance (0.2126 R + 0.7152 G + 0.0722 B) < 18.
   - `SPREAD` 0.45. Forward 1100 ms, back 800 ms.

@@ -44,15 +44,13 @@ The owner shares their contact in person by holding up their phone. The contact 
   - Ships as 33 strings of 0/1 in the page script; no QR library.
   - The centre 9×9 modules are left to the moth.
   - The rendered code decodes with CoreImage in both looks, with and without the moth.
-- **Look** (my call): lit modules, green `#63ff72` on the page's black, matching the site.
-  - The alternative, a dark code on a lit green panel with a 4-module quiet zone, is a one-line switch.
-  - Current iPhone and Android cameras read the inverted code.
+- **Look** (the owner's call, during the build): a lit panel. LEDs in green `#63ff72` light the light modules and a 4-module quiet zone round the code, and the code's dark modules are left dark: a normal, not inverted, code.
 - **Layout.**
-  - The code spans `min(90% of the width, 72% of the height)` and is centred.
+  - The panel (the code and its quiet zone, 41 modules a side) spans `min(90% of the width, 72% of the height)` and is centred.
   - Each module is one LED, 86% of the module, so gaps show.
 - **Moth.**
   - Drawn from `netria-logo-navbar-transparent.png`, cropped to its outline and sampled 24×24.
-  - It fills the centre 8×8 modules, with half a module of margin.
+  - It fills the centre 8×8 modules, with half a module of margin, on the dark hole.
   - Its colours are brightened 1.35×, as on the homepage.
 - **Turning the card into pixels.**
   - The card is redrawn on a 2D canvas: backgrounds, borders, the photo, the glyph's path, and every word in its own font. A word that wraps at a hyphen is drawn letter by letter.

@@ -1191,10 +1191,11 @@ html.qr-on .card {
     visibility: hidden;
 }
 
+/* Above the fixed header (1000), under the scanlines (1500). */
 .qr-stage {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 1200;
     cursor: pointer;
     transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -1203,7 +1204,12 @@ html.qr-on .card {
     outline: none;
 }
 
-/* The 2D fallback (no WebGL, or reduced motion) fades the finished QR in and out instead of flying the pixels. */
+/* The 2D fallback (no WebGL, or reduced motion) fades the finished QR in and out instead of flying the pixels, on
+   the page's own background, so the card and the QR cross-fade. */
+.qr-stage.qr-flat {
+    background: var(--color-bg);
+}
+
 .qr-stage.qr-faded {
     opacity: 0;
 }

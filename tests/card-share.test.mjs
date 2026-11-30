@@ -4,10 +4,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { QR_ROWS, HOLE, ease, qrLeds, pair } from "../card.js";
 
-// The QR box qrLeds lays out in a width × height viewport: side Q, top-left (x0, y0), module m.
+// The lit panel qrLeds lays out in a width × height viewport: the 33-module code inside a 4-module quiet zone, 41
+// modules a side. Q is its side, (x0, y0) its top-left, m a module.
 const box = (width, height) => {
   const Q = Math.min(width * 0.9, height * 0.72);
-  return { Q, m: Q / 33, x0: (width - Q) / 2, y0: (height - Q) / 2 };
+  return { Q, m: Q / 41, x0: (width - Q) / 2, y0: (height - Q) / 2 };
 };
 
 test("QR data is the scanned code", () => {
@@ -17,14 +18,16 @@ test("QR data is the scanned code", () => {
   assert.deepEqual(HOLE, { from: 12, size: 9 });
 });
 
-test("leds: one per dark module outside the hole, inside the QR box", () => {
+test("leds: a lit panel, one per light module and quiet-zone module outside the hole", () => {
   const leds = qrLeds(375, 812), { Q, m, x0, y0 } = box(375, 812);
-  assert.equal(leds.length, 499);
+  assert.equal(leds.length, 41 * 41 - 81 - 499); // the panel, less the moth's hole and the code's 499 dark modules
   for (const [x, y, size, r, g, b] of leds) {
     const cx = x + size / 2, cy = y + size / 2;
-    assert.ok(cx >= x0 && cx <= x0 + Q && cy >= y0 && cy <= y0 + Q, `centre ${cx},${cy} outside the QR box`);
-    const inHole = cx > x0 + 12 * m && cx < x0 + 21 * m && cy > y0 + 12 * m && cy < y0 + 21 * m;
+    assert.ok(cx >= x0 && cx <= x0 + Q && cy >= y0 && cy <= y0 + Q, `centre ${cx},${cy} outside the panel`);
+    const inHole = cx > x0 + 16 * m && cx < x0 + 25 * m && cy > y0 + 16 * m && cy < y0 + 25 * m;
     assert.ok(!inHole, `centre ${cx},${cy} in the moth's hole`);
+    const col = Math.floor((cx - x0) / m) - 4, row = Math.floor((cy - y0) / m) - 4;
+    if (col >= 0 && col < 33 && row >= 0 && row < 33) assert.equal(QR_ROWS[row][col], "0", `module ${col},${row} is dark`);
     assert.ok(Math.abs(size - 0.86 * m) < 1e-9);
     assert.deepEqual([r, g, b], [99, 255, 114]);
   }
@@ -32,10 +35,10 @@ test("leds: one per dark module outside the hole, inside the QR box", () => {
 
 test("moth cells fill the centre", () => {
   const leds = qrLeds(375, 812, [[0, 0, 10, 20, 30], [23, 23, 200, 255, 255]]), { m, x0, y0 } = box(375, 812);
-  assert.equal(leds.length, 501);
+  assert.equal(leds.length, 41 * 41 - 81 - 499 + 2);
   const [first, second] = leds.slice(-2);
   assert.deepEqual(first.slice(3), [13.5, 27, 40.5]);
-  assert.ok(first[0] > x0 + 12 * m && first[0] < x0 + 21 * m && first[1] > y0 + 12 * m && first[1] < y0 + 21 * m);
+  assert.ok(first[0] > x0 + 16 * m && first[0] < x0 + 25 * m && first[1] > y0 + 16 * m && first[1] < y0 + 25 * m);
   assert.deepEqual(second.slice(3), [255, 255, 255]);
 });
 
