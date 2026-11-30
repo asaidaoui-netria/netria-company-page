@@ -63,6 +63,10 @@
                     "href": "/articles/decision-model-in-firefox/"
                 }
             ],
+            "demo": {
+                "video": "/assets/xift-demo.mp4",
+                "poster": "/assets/xift-demo.jpg"
+            },
             "cover": "feed"
         },
         {
