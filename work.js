@@ -72,7 +72,8 @@ function onCurrent(i) {
 function onSettle(i) {
     const text = `Work ${i + 1} of ${works.length}: ${works[i].name}`, hash = "#" + works[i].slug;
     if (say.textContent !== text) say.textContent = text;
-    if (location.hash !== hash) history.replaceState(null, "", hash);
+    // The address is a convenience: where it can't be rewritten ("#slug" resolving to another URL), the tunnel goes on.
+    if (location.hash !== hash) try { history.replaceState(null, "", hash); } catch {}
     playFocused();
 }
 
