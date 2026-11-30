@@ -72,8 +72,9 @@ function onCurrent(i) {
 function onSettle(i) {
     const text = `Work ${i + 1} of ${works.length}: ${works[i].name}`, hash = "#" + works[i].slug;
     if (say.textContent !== text) say.textContent = text;
-    // The address is a convenience: where it can't be rewritten ("#slug" resolving to another URL), the tunnel goes on.
-    if (location.hash !== hash) try { history.replaceState(null, "", hash); } catch {}
+    // Only the fragment changes (the hash is resolved against the page's own address, whatever a <base> says), and
+    // the address is a convenience: where it can't be rewritten, the tunnel goes on.
+    if (location.hash !== hash) try { history.replaceState(null, "", new URL(hash, location.href).href); } catch {}
     playFocused();
 }
 
@@ -719,6 +720,7 @@ async function start() {
         if (i < 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         scrollTo({ top: 0 });
+        settledOn = null; // settles (and writes its hash) again, even on the work already in focus
         goTo(i);
         panel.focus({ preventScroll: true });
     }), { signal });
