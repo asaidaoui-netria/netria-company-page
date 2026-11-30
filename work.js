@@ -475,12 +475,13 @@ function setPaused(key, value) {
 // ---------------------------------------------------------------- gestures
 // While the page is at the top, the tunnel (canvas and panel alike) takes the wheel and vertical swipes; once the
 // page has scrolled, they scroll it. The page also gets a gesture that goes on from the last work, a pinch (a
-// wheel with ctrlKey, or two fingers), and the open More text while it has more to show. A gesture's owner is
-// decided on its first event and keeps it to the end, so the tail of a flick never changes hands.
+// wheel with ctrlKey, or two fingers), and the open panel while More's text has more to show (it scrolls on its
+// own, overscroll-behavior: contain). A gesture's owner is decided on its first event and keeps it to the end, so
+// the tail of a flick never changes hands.
 const hint = $(".work-hint"), meter = $(".work-meter");
 const pinned = () => scrollY < 1;
 const atLast = () => Math.round(view.target) >= works.length - 1;
-const onMore = (el) => el.closest(".work-panel.is-open .work-entry") && panel.scrollHeight > panel.clientHeight;
+const onMore = (el) => el.closest(".work-panel.is-open") && panel.scrollHeight > panel.clientHeight;
 let wheelMine = false, lastWheelAt = -Infinity, lastScrollAt = -Infinity, snap = 0;
 let swipeMine = false, pull = null, down = null; // the touch swipe's owner, the drag, the press on the canvas
 
@@ -569,6 +570,10 @@ function onTouchStart(e) {
 }
 
 function onTouchMove(e) {
+    if (e.touches.length > 1) { // a second finger can land outside the tunnel (the header), unseen by onTouchStart
+        if (swipeMine) dragEnd(e.timeStamp);
+        swipeMine = false;
+    }
     if (swipeMine === false || !pull) return;
     const y = e.touches[0].clientY;
     swipeMine ??= e.cancelable && pinned() && !onMore(e.target) && !(y < pull.y && atLast());
@@ -602,8 +607,10 @@ function onRelease(e) {
     if (e.pointerType === "mouse") dragEnd(e.timeStamp);
     if (!tap) return;
     const i = pick(e.clientX, e.clientY);
-    if (i === view.current) location.assign(works[i].li.querySelector(".work-links a").href);
-    else if (i >= 0) fly(i);
+    if (i === view.current) {
+        const link = works[i].li.querySelector(".work-links a");
+        if (link) location.assign(link.href);
+    } else if (i >= 0) fly(i);
 }
 
 // The meter flies to the tick under the pointer: on a press and, unless motion is reduced, as it slides along.

@@ -2690,6 +2690,7 @@ html.work-live {
     height: auto;
     max-height: 82%;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-top: 1px solid var(--color-border);
     background: var(--color-bg);
 }
