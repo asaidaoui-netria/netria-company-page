@@ -13,8 +13,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -23,6 +21,12 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    outputs:
+      save_fallback: ${{ steps.fallback_artifact.outcome == 'success' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -34,8 +38,10 @@ jobs:
           cache: npm
       - run: npm ci
       - id: refresh
-        run: node tools/refresh-sterope.mjs sterope/data.json # keeps the committed data, with a warning, if anything fails
-        continue-on-error: true # a failure, a crash or a hang keeps the committed data, and the site still deploys
+        env:
+          FALLBACK_URL: https://raw.githubusercontent.com/${{ github.repository }}/sterope-fallback/data.json
+        run: node tools/refresh-sterope.mjs sterope/data.json # falls back to sterope-fallback or committed data, with a warning, if anything fails
+        continue-on-error: true # a failure, a crash or a hang keeps the best fallback, and the site still deploys
         timeout-minutes: 12
       - run: npm test
       - run: npm run build
@@ -56,8 +62,33 @@ jobs:
           echo "::warning::The upload is still not listed after 2 minutes; deploying anyway."
       - id: deployment
         uses: actions/deploy-pages@v5
+      - id: fallback_artifact
+        if: steps.refresh.outcome == 'success' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sterope-fallback
+          path: sterope/data.json
+          retention-days: 1
       - name: Report a stale Sterope
         if: steps.refresh.outcome != 'success'
         run: |
-          echo "::error::The site is published, but Sterope kept its committed data: see the refresh step's log."
+          echo "::error::The site is published, but Sterope's live refresh failed (used saved fallback or committed data): see the refresh step's log."
           exit 1
+
+  save-fallback:
+    needs: deploy
+    if: success() && needs.deploy.outputs.save_fallback == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - uses: actions/download-artifact@v8
+        with:
+          name: sterope-fallback
+          path: ${{ runner.temp }}/sterope-fallback
+      - run: node tools/save-sterope-fallback.mjs "${{ runner.temp }}/sterope-fallback/data.json"

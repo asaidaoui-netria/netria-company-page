@@ -20,15 +20,16 @@ function shape(d) {
 }
 const drawn = (d) => d.deg.filter((v) => v > 0).length;
 
-export function refuse(next, now, clock = Date.now() / 1000) {
+export function refuse(next, now, clock = Date.now() / 1000, { maxAge = 2 * DAY } = {}) {
+    if (!next || typeof next !== "object" || Array.isArray(next)) return "it is not a JSON object";
     const theirs = shape(next).split(" "), ours = shape(now).split(" ");
     const i = theirs.findIndex((f, j) => f !== ours[j]), at = i < 0 ? theirs.length : i;
     if (i >= 0 || theirs.length !== ours.length) {
         return `its fields, array lengths or kinds of value differ from the committed data's: ${theirs[at] ?? "nothing"} where it has ${ours[at] ?? "nothing"}`;
     }
     const { ts, time, channels, capacityBtc } = next.meta, was = now.meta;
-    if (ts < clock - 2 * DAY) return `its snapshot is from ${time} UTC, over two days old`;
-    if (ts > clock + 3600) return `its snapshot is dated ${time} UTC, ahead of the clock`;
+    if (Number.isFinite(maxAge) && !(ts >= clock - maxAge)) return `its snapshot is from ${time} UTC, over two days old`;
+    if (!(ts <= clock + 3600)) return `its snapshot is dated ${time} UTC, ahead of the clock`;
     if (drawn(next) < drawn(now) / 2) return `it draws ${drawn(next)} nodes, under half the committed ${drawn(now)}`;
     if (channels < was.channels / 2) return `it draws ${channels} channels, under half the committed ${was.channels}`;
     if (!(capacityBtc >= was.capacityBtc / 2 && capacityBtc <= was.capacityBtc * 2)) {
