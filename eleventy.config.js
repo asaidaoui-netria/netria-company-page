@@ -4,12 +4,13 @@ import { createHash } from "node:crypto";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { modelExplorer } from "./_includes/model-explorer.js";
+import { closedChannelFilter, pipelineSimulator, scheduleTimeline, steropeLiveStatus } from "./_includes/pipeline-figures.js";
 
-export const STATIC = ["index.html", "styles.css", "script.js", "signal.js", "pixels.js", "explorer.js", "count.js", "work.js", "card.js", "assets", "CNAME", "robots.txt", "sterope"];
+export const STATIC = ["index.html", "styles.css", "script.js", "signal.js", "pixels.js", "explorer.js", "pipeline.js", "count.js", "work.js", "card.js", "assets", "CNAME", "robots.txt", "sterope"];
 
 // GitHub Pages lets browsers reuse these for 10 minutes; content-versioned URLs keep a deploy
 // from pairing new HTML with an old cached stylesheet or script.
-export const VERSIONED = ["styles.css", "script.js", "signal.js", "pixels.js", "explorer.js", "count.js", "work.js", "card.js"];
+export const VERSIONED = ["styles.css", "script.js", "signal.js", "pixels.js", "explorer.js", "pipeline.js", "count.js", "work.js", "card.js"];
 export const version = async (file) => createHash("sha256").update(await readFile(file)).digest("hex").slice(0, 10);
 
 const SITE = { url: "https://www.netria.dev", name: "Netria", email: "hello@netria.dev" };
@@ -60,6 +61,10 @@ export default function (eleventyConfig) {
     });
     // {% modelExplorer data %} in an article with `templateEngineOverride: njk,md`.
     eleventyConfig.addShortcode("modelExplorer", modelExplorer);
+    eleventyConfig.addShortcode("steropeLiveStatus", steropeLiveStatus);
+    eleventyConfig.addShortcode("pipelineSimulator", pipelineSimulator);
+    eleventyConfig.addShortcode("closedChannelFilter", closedChannelFilter);
+    eleventyConfig.addShortcode("scheduleTimeline", scheduleTimeline);
 
     eleventyConfig.on("eleventy.after", async ({ directories, runMode }) => {
         if (runMode !== "build") {
@@ -95,7 +100,7 @@ export default function (eleventyConfig) {
             1,
             Math.round(
                 html
-                    .replace(/<div class="(?:mx|fh-frame)"[\s\S]*?<!--\/(?:mx|fh)-->/g, " ")
+                    .replace(/<div class="(?:mx|fh-frame|pl-widget\b[^"]*)"[\s\S]*?<!--\/(?:mx|fh|pl)-->/g, " ")
                     .replace(/<[^>]+>/g, " ")
                     .split(/\s+/)
                     .filter(Boolean).length / 220

@@ -19,6 +19,15 @@ Lessons from shipping /articles/decision-models/ and reviewing the Xift article.
 - Every sentence must make sense on a first read. Plain wording beats a compressed image: "two posts about the same new model can be a careful benchmark or a giveaway" needed a rewrite to say that muting the model's name hides both.
 - Fast-moving topics: give an as-of date and a "Keeping up" pointer to a live source, saying what it measures (OpenRouter rankings measure use, not quality).
 
+## Avoid AI tells
+
+- Skip bold lead-ins on list items (`1. **Claim.** Detail.`) if a list is ever used; prefer plain prose paragraphs.
+- Avoid em dashes (`—`) as a crutch for asides or punchlines; split the sentence or use a colon or comma.
+- Limit negative parallelisms ("it's not X, it's Y", "none of this is about X") to at most one or two earned lines per piece.
+- Cut aphoristic openers and throat-clearing ("Order matters.", "Here's the catch.", "The second surprise was...") and start with what happened.
+- Don't tack a neat "moral of the paragraph" tail ("ensuring long-term resilience", "highlighting the importance of...") onto concrete facts.
+- Use plain words and natural contractions ("trouble", "it's", "doesn't") over formal inflation ("production failures", "crucial", "robust", "leverage").
+
 ## Numbers and claims
 
 - Keep only numbers a reader who never used the thing can use. Internal tuning figures (limits, step sizes, how many posts went into calibration) stay out; numbers that test a claim the article makes (speed, cost) stay in.
