@@ -82,7 +82,7 @@ const VS = `#version 300 es
 in vec2 aHome; in vec4 aRand; in vec3 aCol;
 in vec3 aCap;   // px from its card's top-left, card 0 or 1; card -1 keeps drifting
 in vec2 aDiv;   // position along its divider 0-1, divider 0-3
-uniform vec2 uRes; uniform float uTime, uIntro, uScatter, uGather, uDpr, uCap;
+uniform vec2 uRes, uCap; uniform float uTime, uIntro, uScatter, uGather, uDpr, uHeroDim, uPush;
 uniform vec3 uHero, uDock; uniform vec2 uPointer;
 uniform vec4 uCardL, uCardR, uRows, uFill; uniform vec2 uRowX;
 out vec3 vCol;
@@ -97,8 +97,9 @@ void main() {
 
     float c = 0.;
     if (aCap.z >= 0.) {
-        vec4 card = aCap.z < .5 ? uCardL : uCardR;
-        c = smoothstep(aRand.x * .4, aRand.x * .4 + .6, uCap);
+        bool isL = aCap.z < .5;
+        vec4 card = isL ? uCardL : uCardR;
+        c = smoothstep(aRand.x * .4, aRand.x * .4 + .6, isL ? uCap.x : uCap.y);
         p = mix(p, card.xy + aCap.xy * uDpr, c);
     }
 
@@ -110,12 +111,23 @@ void main() {
     p = mix(p, dock, g);
 
     vec2 away = p - uPointer; float dist = length(away);
-    p += away / max(dist, 1.) * 70. * exp(-dist / (90. * uDpr)) * uDpr;
+    p += away / max(dist, 1.) * 70. * uPush * exp(-dist / (90. * uDpr)) * uDpr;
     gl_Position = vec4(p / uRes * 2. - 1., 0, 1);
     gl_Position.y *= -1.;
+
     float formed = max(max(c, f), g);
-    gl_PointSize = mix(uHero.z, uDock.z, g) / ${GRID}. * .82 * mix(.7, 1., max(formed, 1. - s));
-    vCol = aCol * mix(1., 1.35, max(f, c * 1.4) * (1. - g));
+    float home = (1. - s) * (1. - formed);
+    float locked = max(formed, 1. - s);
+    float basePt = mix(uHero.z, uDock.z, g) / ${GRID}. * .82;
+    float shapePt = max(basePt, 3.0 * uDpr);
+    gl_PointSize = mix(basePt, shapePt, max(c, f) * (1. - g)) * mix(.62, 1., locked);
+
+    // Subtle LED scan shimmer when assembled in the moth; dim drifting transit pixels so copy stays crisp.
+    float scan = sin(uTime * 1.8 - aHome.y * 5.0 + aHome.x * 2.5) * .5 + .5;
+    float shimmer = 1. + (scan * .22 - .08) * max(home, g);
+    float heroSoft = mix(1., uHeroDim, home);
+    float bright = mix(.26, mix(1., 1.5, max(f, c * 1.45) * (1. - g)), locked);
+    vCol = aCol * bright * shimmer * heroSoft;
 }`;
 
 const FS = `#version 300 es
@@ -193,21 +205,30 @@ async function start() {
     cards.forEach((card) => resize.observe(card));
 
     const pointer = { x: -1e4, y: -1e4 };
-    if (matchMedia("(pointer: fine)").matches) {
+    const fine = matchMedia("(pointer: fine)").matches;
+    let tapAt = -1e9;
+    if (fine) {
         addEventListener("pointermove", (e) => Object.assign(pointer, { x: e.clientX, y: e.clientY }));
+    } else {
+        addEventListener("pointerdown", (e) => {
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+            tapAt = performance.now();
+        }, { passive: true });
     }
 
     document.body.prepend(canvas);
 
     // Each weight eases toward where the scroll says it should be, so the pixels glide.
-    const ease = { scatter: 0, gather: 0, cap: 0, fill: [0, 0, 0, 0] };
+    const ease = { scatter: 0, gather: 0, cap: [0, 0], fill: [0, 0, 0, 0] };
     const toward = (now, target) => now + (target - now) * EASE;
+    const cardWeight = (r, H) => clamp((H * 0.88 - r.top) / (H * 0.4)) * clamp((r.bottom - H * 0.05) / (H * 0.35));
     let born = null;
     const frame = (t) => {
         if (stopped) return;
         born ??= t;
         try {
-            const dpr = Math.min(devicePixelRatio, matchMedia("(pointer: fine)").matches ? 2 : 1.5);
+            const dpr = Math.min(devicePixelRatio, fine ? 2 : 1.5);
             const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
             if (canvas.width !== w || canvas.height !== h) {
                 canvas.width = w;
@@ -215,24 +236,34 @@ async function start() {
                 gl.viewport(0, 0, w, h);
             }
             const H = innerHeight;
-            const hero = box($(".hero-signal")), contact = box($("#contact")), grid = box($(".capability-grid")), list = box($(".approach-list"));
+            const stacked = innerWidth <= 900;
+            const heroSection = box($(".hero")), hero = box($(".hero-signal")), contact = box($("#contact")), list = box($(".approach-list"));
             const [a, b] = cards.map(box);
             const tops = steps.map((li) => box(li).top);
-            ease.scatter = toward(ease.scatter, clamp(-hero.top / (hero.height * 0.7)));
-            ease.gather = toward(ease.gather, clamp((H * 0.95 - contact.top) / (H * 0.7)));
-            ease.cap = toward(ease.cap, clamp((H * 0.95 - grid.top) / (H * 0.45)) * clamp((grid.bottom - H * 0.05) / (H * 0.35)));
-            ease.fill = ease.fill.map((f, k) => toward(f, clamp((H * 0.85 - tops[k]) / (H * 0.3))));
+            const scatterTarget = clamp(-heroSection.top / Math.max(heroSection.height * 0.55, 220));
+            // Keep the hero moth 100% intact at scrollY = 0 even when #capabilities peeks into tall/short-hero viewports.
+            const released = clamp(scatterTarget * 1.6);
+            ease.scatter = toward(ease.scatter, scatterTarget);
+            ease.gather = toward(ease.gather, released * clamp((H * 0.95 - contact.top) / (H * 0.7)));
+            ease.cap[0] = toward(ease.cap[0], released * cardWeight(a, H));
+            ease.cap[1] = toward(ease.cap[1], released * cardWeight(b, H));
+            ease.fill = ease.fill.map((f, k) => toward(f, released * clamp((H * 0.85 - tops[k]) / (H * 0.3))));
             const [dx, dy, dsize] = dock(contact);
+            const push = fine ? 1 : Math.exp(-Math.max(0, t - tapAt) / 260);
+            const heroScale = stacked ? 0.62 : 0.54;
+            const heroDim = innerWidth <= 600 ? 0.45 : stacked ? 0.7 : 1.0;
             const uniforms = {
                 uRes: [w, h],
                 uTime: [t / 1000],
                 uIntro: [clamp((t - born) / INTRO)],
                 uDpr: [dpr],
+                uHeroDim: [heroDim],
+                uPush: [push],
                 uScatter: [ease.scatter],
                 uGather: [ease.gather],
-                uCap: [ease.cap],
+                uCap: ease.cap,
                 uFill: ease.fill,
-                uHero: [(hero.left + hero.width / 2) * dpr, (hero.top + hero.height / 2) * dpr, Math.min(hero.width, hero.height) * 0.54 * dpr],
+                uHero: [(hero.left + hero.width / 2) * dpr, (hero.top + hero.height / 2) * dpr, Math.min(hero.width, hero.height) * heroScale * dpr],
                 uDock: [dx * dpr, dy * dpr, dsize * dpr],
                 uCardL: [a.left * dpr, a.top * dpr, a.width * dpr, a.height * dpr],
                 uCardR: [b.left * dpr, b.top * dpr, b.width * dpr, b.height * dpr],
